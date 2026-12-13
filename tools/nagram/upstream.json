@@ -8,10 +8,10 @@
   ],
   "submodule_overrides": [],
   "budget": {
-    "upstream_files": 268,
-    "upstream_added_lines": 2705,
-    "source_files": 199,
-    "source_added_lines": 2495,
-    "upstream_headers": 163
+    "upstream_files": 286,
+    "upstream_added_lines": 2860,
+    "source_files": 212,
+    "source_added_lines": 2650,
+    "upstream_headers": 165
   }
 }

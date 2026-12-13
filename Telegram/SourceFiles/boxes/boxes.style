@@ -71,11 +71,11 @@ membersMarginTop: 10px;
 membersMarginBottom: 10px;
 
 peerListBoxItem: PeerListItem(defaultPeerListItem) {
-	height: 56px;
+	height: 60px;
 	photoSize: contactsPhotoSize;
-	photoPosition: point(16px, 7px);
-	namePosition: point(74px, 9px);
-	statusPosition: point(74px, 30px);
+	photoPosition: point(18px, 9px);
+	namePosition: point(76px, 11px);
+	statusPosition: point(76px, 32px);
 	button: OutlineButton(defaultPeerListButton) {
 		textBg: contactsBg;
 		textBgOver: contactsBgOver;
@@ -109,8 +109,8 @@ localStorageRowSize: FlatLabel(defaultFlatLabel) {
 	}
 }
 
-localStorageIslandMargin: margins(12px, 10px, 12px, 0px);
-localStorageIslandRadius: 12px;
+localStorageIslandMargin: margins(14px, 12px, 14px, 0px);
+localStorageIslandRadius: 14px;
 
 shareBoxListItem: PeerListItem(defaultPeerListItem) {
 	nameStyle: TextStyle(defaultTextStyle) {

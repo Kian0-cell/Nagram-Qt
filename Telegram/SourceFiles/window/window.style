@@ -18,11 +18,12 @@ windowBigDefaultWidth: 1024px;
 windowBigDefaultHeight: 768px;
 
 windowTitleMenu: Menu(menuWithIcons) {
-	itemPadding: margins(54px, 8px, 60px, 8px);
+	itemPadding: margins(54px, 10px, 60px, 10px);
 	itemToggleShift: 43px;
 }
 windowTitlePopup: PopupMenu(popupMenuWithIcons) {
 	menu: windowTitleMenu;
+	radius: 12px;
 }
 
 windowShellMinWidth: 240px;
@@ -234,23 +235,23 @@ createThemeLink: InputField(defaultInputField) {
 	heightMin: 34px;
 }
 
-windowFiltersWidth: 72px;
+windowFiltersWidth: 68px;
 windowFiltersButton: SideBarButton(defaultSideBarButton) {
-	textTop: 40px;
+	textTop: 38px;
 	textSkip: 6px;
-	minHeight: 62px;
+	minHeight: 58px;
 	minTextWidth: 48px;
 	style: TextStyle(defaultTextStyle) {
 		font: font(11px semibold);
 	}
 	badgeStyle: TextStyle(defaultTextStyle) {
-		font: font(12px semibold);
+		font: font(11px semibold);
 	}
 	badgeSkip: 4px;
-	badgeHeight: 17px;
+	badgeHeight: 16px;
 	badgeStroke: 2px;
-	badgePosition: point(3px, 7px);
-	iconPosition: point(-1px, 6px);
+	badgePosition: point(3px, 6px);
+	iconPosition: point(-1px, 5px);
 }
 windowFiltersButtonTextOnly: SideBarButton(windowFiltersButton) {
 	textTop: 15px;

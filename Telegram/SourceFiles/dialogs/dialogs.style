@@ -75,9 +75,9 @@ infoForumTopicIcon: ForumTopicIcon {
 	textTop: 4px;
 }
 
-dialogsUnreadFont: font(12px bold);
-dialogsUnreadHeight: 19px;
-dialogsUnreadPadding: 5px;
+dialogsUnreadFont: font(11px bold);
+dialogsUnreadHeight: 20px;
+dialogsUnreadPadding: 6px;
 
 dialogsRipple: RippleAnimation(defaultRippleAnimation) {
 	color: dialogsRippleBg;
@@ -85,49 +85,49 @@ dialogsRipple: RippleAnimation(defaultRippleAnimation) {
 
 dialogsTextFont: normalFont;
 dialogsTextStyle: defaultTextStyle;
-dialogsDateFont: font(13px);
-dialogsDateSkip: 5px;
+dialogsDateFont: font(12px);
+dialogsDateSkip: 6px;
 
-dialogsRowHeight: 62px;
-dialogsFilterPadding: point(7px, 7px);
+dialogsRowHeight: 66px;
+dialogsFilterPadding: point(10px, 9px);
 dialogsFilterSkip: 4px;
 
 defaultDialogRow: DialogRow {
 	height: dialogsRowHeight;
-	padding: margins(10px, 8px, 10px, 8px);
+	padding: margins(14px, 10px, 14px, 10px);
 	photoSize: 46px;
-	nameLeft: 68px;
-	nameTop: 10px;
-	textLeft: 68px;
-	textTop: 34px;
+	nameLeft: 72px;
+	nameTop: 12px;
+	textLeft: 72px;
+	textTop: 36px;
 }
 compactDialogRow: DialogRow(defaultDialogRow) {
-	height: 54px;
-	padding: margins(10px, 6px, 10px, 6px);
+	height: 56px;
+	padding: margins(14px, 8px, 14px, 8px);
 	photoSize: 40px;
-	nameLeft: 62px;
-	nameTop: 6px;
-	textLeft: 62px;
-	textTop: 28px;
+	nameLeft: 66px;
+	nameTop: 8px;
+	textLeft: 66px;
+	textTop: 30px;
 }
 twoLineDialogRow: DialogRow(defaultDialogRow) {
-	height: 82px;
+	height: 86px;
 }
 threeLineDialogRow: DialogRow(defaultDialogRow) {
-	height: 102px;
+	height: 106px;
 }
 compactTwoLineDialogRow: DialogRow(compactDialogRow) {
-	height: 74px;
+	height: 76px;
 }
 compactThreeLineDialogRow: DialogRow(compactDialogRow) {
-	height: 94px;
+	height: 96px;
 }
 communityRequestableListItem: PeerListItem(defaultPeerListItem) {
-	height: dialogsRowHeight;            // == st::defaultDialogRow.height (62px)
+	height: dialogsRowHeight;            // == st::defaultDialogRow.height (66px)
 	photoSize: 46px;                     // == st::defaultDialogRow.photoSize
-	photoPosition: point(10px, 8px);     // == st::defaultDialogRow.padding left/top (10,8)
-	namePosition: point(68px, 10px);     // == st::defaultDialogRow.nameLeft / nameTop
-	statusPosition: point(68px, 34px);   // == st::defaultDialogRow.textLeft / textTop
+	photoPosition: point(14px, 10px);    // == st::defaultDialogRow.padding left/top (14,10)
+	namePosition: point(72px, 12px);     // == st::defaultDialogRow.nameLeft / nameTop
+	statusPosition: point(72px, 36px);   // == st::defaultDialogRow.textLeft / textTop
 }
 communityRequestableList: PeerList(defaultPeerList) {
 	item: communityRequestableListItem;
@@ -336,7 +336,7 @@ dialogsSearchFrom: IconButton(dialogsCalendar) {
 dialogsFilter: InputField(defaultInputField) {
 	textBg: filterInputInactiveBg;
 	textBgActive: filterInputActiveBg;
-	textMargins: margins(12px, 8px, 30px, 5px);
+	textMargins: margins(14px, 8px, 30px, 6px);
 
 	placeholderFg: placeholderFg;
 	placeholderFgActive: placeholderFgActive;
@@ -347,17 +347,17 @@ dialogsFilter: InputField(defaultInputField) {
 	placeholderFont: normalFont;
 
 	borderFg: filterInputInactiveBg;
-	borderFgActive: windowBgRipple;
+	borderFgActive: filterInputBorderFg;
 	borderFgError: activeLineFgError;
 
-	border: 3px;
+	border: 1px;
 	borderActive: 2px;
-	borderRadius: 18px;
+	borderRadius: 12px;
 	borderDenominator: 2;
 
 	style: defaultTextStyle;
 
-	heightMin: 35px;
+	heightMin: 36px;
 }
 dialogsCancelSearchInPeer: IconButton(dialogsMenuToggle) {
 	icon: icon {{ "dialogs/dialogs_cancel_search", dialogsMenuIconFg }};
@@ -503,7 +503,7 @@ dialogsSearchInDown: icon {{ "intro_country_dropdown", windowBoldFg }};
 dialogsSearchInDownSkip: 4px;
 dialogsSearchInMenu: PopupMenu(defaultPopupMenu) {
 	scrollPadding: margins(0px, 0px, 0px, 0px);
-	radius: 8px;
+	radius: 12px;
 	menu: menuWithIcons;
 }
 dialogsSearchInCheck: icon {{ "player/player_check", mediaPlayerActiveFg }};

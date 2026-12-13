@@ -55,6 +55,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_widgets.h"
 #include "styles/style_window.h"
 
+#include <QtGui/QPainterPath>
+
 namespace Dialogs::Ui {
 
 const char kOptionDialogsMuteIcon[] = "dialogs-mute-icon";
@@ -502,7 +504,18 @@ void PaintRow(
 	if (swipeTranslation) {
 		p.translate(swipeMirrored ? swipeTranslation : -swipeTranslation, 0);
 	}
-	p.fillRect(geometry, bg);
+	p.fillRect(geometry, context.currentBg);
+	const auto cardInsetH = style::ConvertScale(context.narrow ? 4 : 6);
+	const auto cardInsetV = style::ConvertScale(2);
+	const auto cardRadius = style::ConvertScale(10);
+	const auto cardRect = geometry.marginsRemoved(
+		QMargins(cardInsetH, cardInsetV, cardInsetH, cardInsetV));
+	if (context.active || context.selected) {
+		auto hq = PainterHighQualityEnabler(p);
+		p.setPen(Qt::NoPen);
+		p.setBrush(bg);
+		p.drawRoundedRect(cardRect, cardRadius, cardRadius);
+	}
 	if (Nagram::Privacy::DemoMode()) {
 		p.setFont(st::semiboldFont);
 		p.setPen(st::dialogsNameFg);
@@ -518,7 +531,12 @@ void PaintRow(
 		auto ripple = context.active
 			? st::dialogsRippleBgActive
 			: st::dialogsRippleBg;
+		auto clipPath = QPainterPath();
+		clipPath.addRoundedRect(cardRect, cardRadius, cardRadius);
+		p.save();
+		p.setClipPath(clipPath, Qt::IntersectClip);
 		row->paintRipple(p, 0, 0, context.width, &ripple->c);
+		p.restore();
 	}
 
 	if (flags & Flag::SavedMessages) {
@@ -1507,11 +1525,26 @@ void PaintCollapsedRow(
 		const QString &text,
 		int unread,
 		const PaintContext &context) {
-	p.fillRect(
-		QRect{ 0, 0, context.width, st::dialogsImportantBarHeight },
-		context.selected ? st::dialogsBgOver : context.currentBg);
+	const auto barRect = QRect{ 0, 0, context.width, st::dialogsImportantBarHeight };
+	p.fillRect(barRect, context.currentBg);
+	const auto cardInsetH = style::ConvertScale(context.narrow ? 4 : 6);
+	const auto cardInsetV = style::ConvertScale(2);
+	const auto cardRadius = style::ConvertScale(8);
+	const auto cardRect = barRect.marginsRemoved(
+		QMargins(cardInsetH, cardInsetV, cardInsetH, cardInsetV));
+	if (context.selected) {
+		auto hq = PainterHighQualityEnabler(p);
+		p.setPen(Qt::NoPen);
+		p.setBrush(st::dialogsBgOver);
+		p.drawRoundedRect(cardRect, cardRadius, cardRadius);
+	}
 
+	auto clipPath = QPainterPath();
+	clipPath.addRoundedRect(cardRect, cardRadius, cardRadius);
+	p.save();
+	p.setClipPath(clipPath, Qt::IntersectClip);
 	row.paintRipple(p, 0, 0, context.width);
+	p.restore();
 
 	const auto unreadTop = (st::dialogsImportantBarHeight - st::dialogsUnreadHeight) / 2;
 	if (!context.narrow || !folder) {

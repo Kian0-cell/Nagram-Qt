@@ -7,8 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 using "window/window.style";
 
-mainMenuWidth: 274px;
-mainMenuCoverHeight: 134px;
+mainMenuWidth: 284px;
+mainMenuCoverHeight: 140px;
 mainMenuUserpicLeft: 24px;
 mainMenuUserpicTop: 20px;
 mainMenuCloudButton: IconButton {
@@ -37,7 +37,7 @@ mainMenu: Menu(defaultMenu) {
 	itemFgOver: windowBoldFgOver;
 	itemStyle: semiboldTextStyle;
 	itemIconPosition: point(26px, 8px);
-	itemPadding: margins(76px, 13px, 28px, 13px);
+	itemPadding: margins(76px, 14px, 28px, 14px);
 	itemToggle: Toggle(defaultMenuToggle) {
 		toggledFg: mainMenuCoverBg;
 	}

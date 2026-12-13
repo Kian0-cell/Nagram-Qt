@@ -6125,6 +6125,14 @@ void ComposeControls::paintBackground(QPainter &p, QRect full, QRect clip) {
 		p.drawRoundedRect(full, _st.radius, _st.radius);
 	} else {
 		p.fillRect(clip, _st.bg);
+		if (clip.top() < full.top() + st::lineWidth) {
+			p.fillRect(
+				full.left(),
+				full.top(),
+				full.width(),
+				st::lineWidth,
+				st::menuSeparatorFg);
+		}
 	}
 }
 

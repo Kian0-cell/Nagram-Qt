@@ -1243,7 +1243,7 @@ historyPinnedBotLabel: FlatLabel(defaultFlatLabel) {
 }
 historyPinnedBotButtonMaxWidth: 120px;
 
-historyToDownPosition: point(12px, 10px);
+historyToDownPosition: point(16px, 14px);
 historyToDownAbove: icon {{ "history_down_arrow", historyToDownFg }};
 historyToDownAboveOver: icon {{ "history_down_arrow", historyToDownFgOver }};
 historyToDownPaddingTop: 10px;

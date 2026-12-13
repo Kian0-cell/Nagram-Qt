@@ -12,8 +12,8 @@ using "boxes/boxes.style";
 
 settingsButton: SettingsButton(infoProfileButton) {
 	style: boxTextStyle;
-	padding: margins(60px, 10px, 22px, 10px);
-	iconLeft: 20px;
+	padding: margins(62px, 12px, 24px, 12px);
+	iconLeft: 22px;
 }
 settingsButtonRightLabelSpoiler: SettingsButton(settingsButton) {
 	rightLabel: FlatLabel(defaultSettingsRightLabel) {
@@ -23,7 +23,7 @@ settingsButtonRightLabelSpoiler: SettingsButton(settingsButton) {
 	}
 }
 settingsButtonNoIcon: SettingsButton(settingsButton) {
-	padding: margins(22px, 10px, 22px, 8px);
+	padding: margins(24px, 12px, 24px, 10px);
 }
 settingsButtonLight: SettingsButton(settingsButton) {
 	textFg: lightButtonFg;
@@ -80,8 +80,8 @@ settingsExperimentalAbout: FlatLabel(defaultFlatLabel) {
 		font: font(12px);
 	}
 }
-settingsExperimentalTitlePadding: margins(22px, 9px, 66px, 1px);
-settingsExperimentalAboutPadding: margins(22px, 0px, 66px, 9px);
+settingsExperimentalTitlePadding: margins(24px, 11px, 68px, 2px);
+settingsExperimentalAboutPadding: margins(24px, 0px, 68px, 11px);
 settingsOptionDisabled: SettingsButton(settingsButtonNoIcon) {
 	textFg: windowSubTextFg;
 	textFgOver: windowSubTextFg;
@@ -108,8 +108,8 @@ settingsScaleLabel: FlatLabel(defaultFlatLabel) {
 	textFg: windowActiveTextFg;
 }
 settingsUpdateToggle: SettingsButton(settingsButtonNoIcon) {
-	height: 40px;
-	padding: margins(22px, 8px, 22px, 8px);
+	height: 44px;
+	padding: margins(24px, 10px, 24px, 10px);
 }
 settingsUpdateState: FlatLabel(defaultFlatLabel) {
 	textFg: windowSubTextFg;
