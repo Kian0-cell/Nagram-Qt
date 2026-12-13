@@ -131,7 +131,15 @@ jobs:
             'C:\hostedtoolcache\windows\go',
             'C:\hostedtoolcache\windows\Ruby',
             'C:\hostedtoolcache\windows\PyPy',
-            'C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk'
+            'C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk',
+            'C:\hostedtoolcache\windows\Boost',
+            'C:\Program Files\dotnet',
+            'C:\Program Files\LLVM',
+            'C:\Program Files\R',
+            'C:\Program Files\Docker',
+            'C:\Program Files (x86)\Microsoft SDKs\Azure',
+            'C:\Users\runneradmin\.rustup',
+            'C:\Users\runneradmin\.cargo'
           )
           foreach ($path in $paths) {
             if (Test-Path $path) {
@@ -297,20 +305,21 @@ jobs:
 
       # Before the caches are saved, so they hold only what the build needs.
       - name: Free up some disk space.
+        if: success() || failure()
         shell: bash
         run: bash "$TBUILD/$REPO_NAME/Telegram/build/prune_libraries.sh" "$LibrariesPath" tdesktop_rust/out -name '*.lib' -o -name '*.a' -o -name '*.exe' -o -name '*.h' -o -name '*.hpp' -o -name '*.inc' -o -name '*.cmake' -o -name '*.pc' -o -path '*/include/*' -o -path '*/objects-*' -o -path '*/cache_keys/*' -o -path '*/patches/*' -o -path '*/nv-codec-headers/*' -o -path '*/src/wallet_engine/*' -o '(' '(' -path './tinyasr/*' -o -path './tinylid/*' ')' ! -path '*/target/*' ! -path '*/.git/*' ')'
 
       # The combined cache steps save only when the whole job succeeds, which
       # would lose hours of libraries to a later failure.
       - name: Save ThirdParty cache.
-        if: steps.cache-third-party.outputs.cache-hit != 'true'
+        if: (success() || failure()) && steps.cache-third-party.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.TBUILD }}\ThirdParty
           key: ${{ runner.OS }}-${{ runner.arch }}-third-party-${{ env.CACHE_KEY }}
 
       - name: Save Libraries cache.
-        if: steps.cache-libs.outputs.cache-hit != 'true'
+        if: (success() || failure()) && steps.cache-libs.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -322,7 +331,7 @@ jobs:
           key: ${{ runner.OS }}-${{ matrix.arch }}-libs-v4-${{ env.CACHE_KEY }}
 
       - name: Save Qt cache.
-        if: steps.cache-qt.outputs.cache-hit != 'true'
+        if: (success() || failure()) && steps.cache-qt.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
