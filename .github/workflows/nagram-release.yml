@@ -15,8 +15,8 @@ on:
           Platform to build, for trial runs; 'packages' builds nothing and
           updates the package managers for a published release.
         type: choice
-        default: all
-        options: [all, macos, windows, linux, packages]
+        default: windows
+        options: [windows, all, macos, linux, packages]
       windows_arch:
         description: Windows architecture to build, for trial runs.
         type: choice
@@ -58,7 +58,7 @@ jobs:
 
   macos:
     needs: version
-    if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'macos' }}
+    if: ${{ inputs.only == 'all' || inputs.only == 'macos' }}
     uses: ./.github/workflows/nagram-mac.yml
     # The platform workflows have a job that publishes the builds of the
     # default branch. It never runs for a release, but a called workflow is
@@ -87,7 +87,7 @@ jobs:
 
   linux:
     needs: version
-    if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'linux' }}
+    if: ${{ inputs.only == 'all' || inputs.only == 'linux' }}
     uses: ./.github/workflows/nagram-linux.yml
     permissions:
       contents: write
