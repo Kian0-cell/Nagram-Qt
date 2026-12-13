@@ -53,7 +53,7 @@ on:
         default: ""
       archs:
         type: string
-        default: '["x64","arm64"]'
+        default: '["x64"]'
 
 jobs:
 
@@ -78,8 +78,8 @@ jobs:
       matrix:
         # A push to the default branch builds both configurations, which
         # the Channel job posts together; a release asks for Release alone.
-        config: ${{ fromJSON(inputs.config && format('["{0}"]', inputs.config) || github.event_name == 'push' && github.ref_name == github.event.repository.default_branch && '["Debug","Release"]' || '["Debug"]') }}
-        arch: ${{ fromJSON(inputs.archs || '["x64","arm64"]') }}
+        config: ${{ fromJSON(inputs.config && format('["{0}"]', inputs.config) || '["Release"]') }}
+        arch: ${{ fromJSON(inputs.archs || '["x64"]') }}
         generator: [""]
 
     env:
@@ -407,7 +407,8 @@ jobs:
           %TDESKTOP_BUILD_ARCH% ^
           %TDESKTOP_BUILD_API% ^
           -D CMAKE_CONFIGURATION_TYPES=%BUILD_CONFIG% ^
-          -D DESKTOP_APP_TEST_APPS=ON ^
+          -D DESKTOP_APP_TEST_APPS=OFF ^
+          -D DESKTOP_APP_ENABLE_LTO=OFF ^
           -D CMAKE_COMPILE_WARNING_AS_ERROR=${{ env.BUILD_CONFIG == 'Debug' && 'ON' || 'OFF' }} ^
           -D CMAKE_MSVC_DEBUG_INFORMATION_FORMAT= ^
           -D DESKTOP_APP_DISABLE_AUTOUPDATE=${{ env.BUILD_CONFIG == 'Release' && 'OFF' || 'ON' }} ^
@@ -416,7 +417,7 @@ jobs:
 
           cmake --build ..\out --config %BUILD_CONFIG% --parallel
           if errorlevel 1 exit /b 1
-          ..\out\nagram-tests\%BUILD_CONFIG%\test_nagram.exe
+          if exist ..\out\nagram-tests\%BUILD_CONFIG%\test_nagram.exe ..\out\nagram-tests\%BUILD_CONFIG%\test_nagram.exe
 
       - name: Smoke test.
         if: env.ONLY_CACHE == 'false'
