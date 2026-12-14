@@ -58,6 +58,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "settings/sections/settings_notifications.h"
 #include "settings/sections/settings_premium.h"
 #include "settings/sections/settings_privacy_security.h"
+#include "ui/painter.h"
 #include "settings/settings_builder.h"
 #include "settings/settings_codes.h"
 #include "settings/settings_common_session.h"
@@ -235,6 +236,24 @@ Cover::Cover(
 	_qrButton->show();
 	refreshNameGeometry(width());
 	refreshQrButtonGeometry(width());
+
+	paintRequest() | rpl::on_next([=] {
+		auto p = QPainter(this);
+		auto hq = PainterHighQualityEnabler(p);
+		const auto insetH = style::ConvertScale(14);
+		const auto insetV = style::ConvertScale(6);
+		const auto radius = style::ConvertScale(16);
+		const auto cardRect = rect().marginsRemoved(
+			QMargins(insetH, insetV, insetH, insetV));
+		auto borderColor = st::windowSubTextFg->c;
+		borderColor.setAlpha(42);
+		p.setPen(QPen(borderColor, st::lineWidth));
+		p.setBrush(st::windowBgOver);
+		p.drawRoundedRect(
+			QRectF(cardRect).adjusted(0.5, 0.5, -0.5, -0.5),
+			radius,
+			radius);
+	}, lifetime());
 }
 
 Cover::~Cover() = default;

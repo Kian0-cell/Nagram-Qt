@@ -1026,25 +1026,18 @@ void BuildTagsSection(SectionBuilder &builder, not_null<FoldersState*> state) {
 			Fn<void()> sendCallback;
 		};
 
-		auto premium = Data::AmPremiumValue(session);
 		const auto tagsButton = content->add(
 			object_ptr<Ui::SettingsButton>(
 				content,
 				tr::lng_filters_enable_tags(),
-				st::settingsButtonNoIconLocked));
+				st::settingsButtonNoIcon));
 		if (ctx.highlights) {
 			ctx.highlights->push_back({ u"folders/show-tags"_q, { tagsButton } });
 		}
 		const auto tagsState = tagsButton->lifetime().make_state<TagsState>();
 		tagsButton->toggleOn(rpl::merge(
-			rpl::combine(
-				session->data().chatsFilters().tagsEnabledValue(),
-				rpl::duplicate(premium),
-				rpl::mappers::_1 && rpl::mappers::_2),
+			session->data().chatsFilters().tagsEnabledValue(),
 			tagsState->tagsTurnOff.events()));
-		rpl::duplicate(premium) | rpl::on_next([=](bool value) {
-			tagsButton->setToggleLocked(!value);
-		}, tagsButton->lifetime());
 
 		const auto send = [=,
 				weak = base::make_weak(tagsButton)](bool checked) {
@@ -1057,18 +1050,9 @@ void BuildTagsSection(SectionBuilder &builder, not_null<FoldersState*> state) {
 
 		tagsButton->toggledValue(
 		) | rpl::filter([=](bool checked) {
-			const auto premium = session->premium();
-			if (checked && !premium) {
-				ShowPremiumPreviewToBuy(controller, PremiumFeature::FilterTags);
-				tagsState->tagsTurnOff.fire(false);
-			}
-			if (!premium) {
-				state->tagsButtonEnabled.fire(false);
-			} else {
-				state->tagsButtonEnabled.fire_copy(checked);
-			}
-			const auto proceed = premium
-				&& (checked != session->data().chatsFilters().tagsEnabled());
+			state->tagsButtonEnabled.fire_copy(checked);
+			const auto proceed = (checked
+				!= session->data().chatsFilters().tagsEnabled());
 			if (!proceed) {
 				tagsState->requestTimer.cancel();
 			}

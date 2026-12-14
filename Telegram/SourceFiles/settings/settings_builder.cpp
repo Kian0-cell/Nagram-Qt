@@ -24,6 +24,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/vertical_list.h"
 #include "window/window_session_controller.h"
 
+#include "ui/painter.h"
 #include "styles/style_settings.h"
 
 namespace Settings {
@@ -474,7 +475,22 @@ void SectionBuilder::addDivider() {
 		if (ctx.highlights) {
 			ctx.highlights->subsectionTitle.clear();
 		}
-		Ui::AddDivider(ctx.container);
+		const auto line = ctx.container->add(
+			object_ptr<Ui::RpWidget>(ctx.container));
+		line->resize(line->width(), style::ConvertScale(18));
+		line->paintRequest() | rpl::on_next([=] {
+			auto p = QPainter(line);
+			const auto inset = style::ConvertScale(20);
+			const auto w = std::max(0, line->width() - 2 * inset);
+			auto color = st::windowSubTextFg->c;
+			color.setAlpha(36);
+			p.fillRect(
+				inset,
+				line->height() / 2,
+				w,
+				st::lineWidth,
+				color);
+		}, line->lifetime());
 	}, [](const SearchContext &) {
 	});
 }
@@ -592,6 +608,28 @@ void SectionBuilder::addSubsectionTitle(SubsectionTitleArgs &&args) {
 		const auto title = AddSubsectionTitle(
 			ctx.container,
 			rpl::duplicate(args.title));
+		if (const auto parent = title->parentWidget()) {
+			const auto bar = Ui::CreateChild<Ui::RpWidget>(parent);
+			bar->setAttribute(Qt::WA_TransparentForMouseEvents);
+			title->geometryValue() | rpl::on_next([=](QRect g) {
+				const auto barW = style::ConvertScale(3);
+				const auto barH = std::min(style::ConvertScale(14), g.height());
+				bar->setGeometry(
+					std::max(style::ConvertScale(12), g.x() - style::ConvertScale(8)),
+					g.y() + (g.height() - barH) / 2,
+					barW,
+					barH);
+			}, bar->lifetime());
+			bar->paintRequest() | rpl::on_next([=] {
+				auto p = QPainter(bar);
+				auto hq = PainterHighQualityEnabler(p);
+				p.setPen(Qt::NoPen);
+				p.setBrush(st::windowBgActive);
+				const auto r = bar->width() / 2.;
+				p.drawRoundedRect(QRectF(bar->rect()), r, r);
+			}, bar->lifetime());
+			bar->show();
+		}
 		if (!ctx.previewControlId().isEmpty()) {
 			ctx.highlights->subsectionTitle = title->accessibilityName();
 		}

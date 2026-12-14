@@ -6124,15 +6124,21 @@ void ComposeControls::paintBackground(QPainter &p, QRect full, QRect clip) {
 		}
 		p.drawRoundedRect(full, _st.radius, _st.radius);
 	} else {
-		p.fillRect(clip, _st.bg);
-		if (clip.top() < full.top() + st::lineWidth) {
-			p.fillRect(
-				full.left(),
-				full.top(),
-				full.width(),
-				st::lineWidth,
-				st::menuSeparatorFg);
-		}
+		auto hq = PainterHighQualityEnabler(p);
+		const auto insetH = style::ConvertScale(10);
+		const auto insetTop = style::ConvertScale(2);
+		const auto insetBottom = style::ConvertScale(4);
+		const auto radius = style::ConvertScale(18);
+		const auto cardRect = full.marginsRemoved(
+			QMargins(insetH, insetTop, insetH, insetBottom));
+		auto borderColor = st::windowSubTextFg->c;
+		borderColor.setAlpha(46);
+		p.setPen(QPen(borderColor, st::lineWidth));
+		p.setBrush(_st.bg);
+		p.drawRoundedRect(
+			QRectF(cardRect).adjusted(0.5, 0.5, -0.5, -0.5),
+			radius,
+			radius);
 	}
 }
 

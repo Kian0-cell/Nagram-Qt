@@ -552,9 +552,31 @@ void TopBarWidget::paintEvent(QPaintEvent *e) {
 	const auto slidingTop = std::max(selectedButtonsTop, searchFieldTop);
 
 	p.fillRect(QRect(0, 0, width(), st::topBarHeight), st::topBarBg);
+	if (_rightTaken > style::ConvertScale(24) && slidingTop < 0) {
+		auto hq = PainterHighQualityEnabler(p);
+		const auto pillPadV = style::ConvertScale(8);
+		const auto pillPadR = style::ConvertScale(8);
+		const auto pillH = std::max(0, st::topBarHeight - 2 * pillPadV);
+		const auto pillW = std::max(0, _rightTaken - pillPadR);
+		const auto pillRect = QRect(
+			width() - _rightTaken,
+			pillPadV,
+			pillW,
+			pillH);
+		auto pillBorder = st::windowSubTextFg->c;
+		pillBorder.setAlpha(38);
+		p.setPen(QPen(pillBorder, st::lineWidth));
+		p.setBrush(st::windowBgOver);
+		p.drawRoundedRect(
+			QRectF(pillRect).adjusted(0.5, 0.5, -0.5, -0.5),
+			pillH / 2.,
+			pillH / 2.);
+	}
+	auto sepColor = st::windowSubTextFg->c;
+	sepColor.setAlpha(34);
 	p.fillRect(
 		QRect(0, st::topBarHeight - st::lineWidth, width(), st::lineWidth),
-		st::menuSeparatorFg);
+		sepColor);
 	if (slidingTop < 0) {
 		p.translate(0, slidingTop + st::topBarHeight);
 		paintTopBar(p);

@@ -105,7 +105,7 @@ msgDateImgPadding: point(8px, 2px);
 messageQuoteStyle: historyQuoteStyle;
 messageTextStyle: historyTextStyle;
 historyPagePreview: QuoteStyle(messageQuoteStyle) {
-	padding: margins(10px, 5px, 7px, 7px);
+	padding: margins(12px, 7px, 10px, 9px);
 }
 msgDateTextStyle: defaultTextStyle;
 serviceTextStyle: TextStyle(defaultTextStyle) {
@@ -323,8 +323,8 @@ historyInfoToast: Toast(defaultToast) {
 }
 historyInfoToastIcon: icon {{ "toast/info", toastFg }};
 
-bubbleRadiusSmall: 6px;
-bubbleRadiusLarge: 18px;
+bubbleRadiusSmall: 8px;
+bubbleRadiusLarge: 20px;
 
 historyPhotoLeft: 14px;
 historyPhotoBubbleMinWidth: 200px;

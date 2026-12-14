@@ -11829,7 +11829,26 @@ void HistoryWidget::drawField(QPainter &p, const QRect &rect) {
 	}
 	const auto paused = controller()->isGifPausedAtLeastFor(
 		Window::GifPauseReason::Any);
-	p.fillRect(myrtlrect(0, backy, width(), backh), st::historyReplyBg);
+	{
+		auto hq = PainterHighQualityEnabler(p);
+		const auto insetH = style::ConvertScale(10);
+		const auto insetTop = style::ConvertScale(2);
+		const auto insetBottom = style::ConvertScale(4);
+		const auto radius = style::ConvertScale(18);
+		const auto cardRect = myrtlrect(
+			insetH,
+			backy + insetTop,
+			std::max(0, width() - 2 * insetH),
+			std::max(0, backh - insetTop - insetBottom));
+		auto borderColor = st::windowSubTextFg->c;
+		borderColor.setAlpha(46);
+		p.setPen(QPen(borderColor, st::lineWidth));
+		p.setBrush(st::historyComposeAreaBg);
+		p.drawRoundedRect(
+			QRectF(cardRect).adjusted(0.5, 0.5, -0.5, -0.5),
+			radius,
+			radius);
+	}
 
 	const auto media = (!_previewDrawPreview
 			&& drawMsgText

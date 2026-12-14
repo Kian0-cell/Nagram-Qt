@@ -424,6 +424,25 @@ void Icon::paint(QPainter &p, int x, int y) const {
 			QRect(QPoint(x, y), _icon->size()),
 			_backgroundBrush->first,
 			_backgroundBrush->first);
+	} else {
+		auto hq = PainterHighQualityEnabler(p);
+		const auto badgeRect = QRect(QPoint(x, y), _icon->size()).marginsAdded(
+			QMargins(
+				style::ConvertScale(3),
+				style::ConvertScale(3),
+				style::ConvertScale(3),
+				style::ConvertScale(3)));
+		const auto radius = style::ConvertScale(8);
+		auto fill = st::windowBgActive->c;
+		fill.setAlpha(22);
+		auto border = st::windowBgActive->c;
+		border.setAlpha(52);
+		p.setPen(QPen(border, st::lineWidth));
+		p.setBrush(fill);
+		p.drawRoundedRect(
+			QRectF(badgeRect).adjusted(0.5, 0.5, -0.5, -0.5),
+			radius,
+			radius);
 	}
 	_icon->paint(p, { x, y }, 2 * x + _icon->width());
 }
@@ -457,20 +476,21 @@ void AddButtonIcon(
 	const auto icon = button->lifetime().make_state<IconWidget>(
 		button,
 		std::move(descriptor));
+	const auto pad = style::ConvertScale(4);
 	icon->widget.setAttribute(Qt::WA_TransparentForMouseEvents);
-	icon->widget.resize(icon->icon.size());
+	icon->widget.resize(icon->icon.size() + QSize(2 * pad, 2 * pad));
 	icon->widget.show();
 	button->sizeValue(
 	) | rpl::on_next([=, left = st.iconLeft](QSize size) {
 		icon->widget.moveToLeft(
-			left,
+			std::max(0, left - pad),
 			(size.height() - icon->widget.height()) / 2,
 			size.width());
 	}, icon->widget.lifetime());
 	icon->widget.paintRequest(
 	) | rpl::on_next([=] {
 		auto p = QPainter(&icon->widget);
-		icon->icon.paint(p, 0, 0);
+		icon->icon.paint(p, pad, pad);
 	}, icon->widget.lifetime());
 }
 
@@ -485,6 +505,36 @@ object_ptr<Button> CreateButtonWithIcon(
 	if (descriptor) {
 		AddButtonIcon(button, st, std::move(descriptor));
 	}
+	const auto frame = Ui::CreateChild<Ui::RpWidget>(button);
+	frame->setAttribute(Qt::WA_TransparentForMouseEvents);
+	button->sizeValue() | rpl::on_next([=](QSize size) {
+		frame->setGeometry(QRect(QPoint(), size));
+	}, frame->lifetime());
+	frame->paintRequest() | rpl::on_next([=] {
+		auto p = QPainter(frame);
+		auto hq = PainterHighQualityEnabler(p);
+		const auto insetH = style::ConvertScale(10);
+		const auto insetV = style::ConvertScale(2);
+		const auto radius = style::ConvertScale(10);
+		const auto cardRect = frame->rect().marginsRemoved(
+			QMargins(insetH, insetV, insetH, insetV));
+		if (cardRect.width() <= 0 || cardRect.height() <= 0) {
+			return;
+		}
+		auto fill = st::windowFg->c;
+		fill.setAlpha(5);
+		auto border = button->isOver()
+			? st::windowBgActive->c
+			: st::windowSubTextFg->c;
+		border.setAlpha(button->isOver() ? 72 : 24);
+		p.setPen(QPen(border, st::lineWidth));
+		p.setBrush(fill);
+		p.drawRoundedRect(
+			QRectF(cardRect).adjusted(0.5, 0.5, -0.5, -0.5),
+			radius,
+			radius);
+	}, frame->lifetime());
+	frame->show();
 	return result;
 }
 

@@ -42,11 +42,11 @@ inline constexpr auto kBubbleRoundness = Option<int>{
 	Category::Interface, "lng_nagram_bubble_roundness", kRestart,
 	ValidRoundness };
 inline constexpr auto kAvatarRoundness = Option<int>{
-	"nagram.avatarRoundness", Scope::Device, kRoundnessUnchanged,
+	"nagram.avatarRoundness", Scope::Device, 64,
 	Category::Interface, "lng_nagram_avatar_roundness", kRestart,
 	ValidRoundness };
 inline constexpr auto kSearchRoundness = Option<int>{
-	"nagram.searchRoundness", Scope::Device, kRoundnessUnchanged,
+	"nagram.searchRoundness", Scope::Device, 70,
 	Category::Interface, "lng_nagram_search_roundness", kRestart,
 	ValidRoundness };
 inline constexpr auto kUniformAvatarShapes = Option<bool>{
@@ -62,7 +62,7 @@ inline constexpr auto kWideChannelPosts = Option<bool>{
 	Category::Interface, "lng_nagram_wide_channel_posts",
 	static_cast<unsigned>(Flag::RefreshMessageView) };
 inline constexpr auto kHideBubbleTail = Option<bool>{
-	"nagram.hideBubbleTail", Scope::Device, false,
+	"nagram.hideBubbleTail", Scope::Device, true,
 	Category::Interface, "lng_nagram_hide_bubble_tail",
 	static_cast<unsigned>(Flag::RefreshMessageView) };
 inline constexpr auto kThemeReplyColors = Option<bool>{
@@ -86,7 +86,7 @@ inline constexpr auto kAccountNameInTitle = Option<bool>{
 	"nagram.accountNameInTitle", Scope::Device, false,
 	Category::Interface, "lng_nagram_account_name_in_title" };
 inline constexpr auto kSplitSettings = Option<bool>{
-	"nagram.splitSettings", Scope::Device, false,
+	"nagram.splitSettings", Scope::Device, true,
 	Category::Interface, "lng_nagram_split_settings" };
 inline constexpr auto kAlwaysSeasonal = Option<bool>{
 	"nagram.alwaysSeasonalDecorations", Scope::Device, false,

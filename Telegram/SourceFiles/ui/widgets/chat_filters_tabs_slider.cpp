@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/widgets/chat_filters_tabs_slider.h"
 
 #include "ui/effects/ripple_animation.h"
+#include "ui/painter.h"
 #include "ui/widgets/side_bar_button.h"
 
 #include "styles/style_dialogs.h"
@@ -246,6 +247,43 @@ void ChatsFiltersTabs::paintEvent(QPaintEvent *e) {
 	auto index = 0;
 	auto raisedIndex = -1;
 	auto activeHorizontalShift = 0;
+	if (activeIndex >= 0 && activeIndex < int(_sections.size())) {
+		activeHorizontalShift = _sections[activeIndex].horizontalShift;
+	}
+	if (_st.barSnapToLabel && range.width > 0) {
+		const auto padH = style::ConvertScale(10);
+		const auto padV = style::ConvertScale(5);
+		const auto fontHeight = _st.labelStyle.font->height;
+		const auto pillTop = std::max(
+			style::ConvertScale(2),
+			_st.labelTop - padV);
+		const auto pillHeight = std::min(
+			height() - pillTop - style::ConvertScale(2),
+			fontHeight + 2 * padV);
+		const auto from = std::max(range.left - padH, style::ConvertScale(2));
+		const auto till = std::min(
+			range.left + range.width + padH,
+			width() - style::ConvertScale(2));
+		if (from < till && pillHeight > 0) {
+			auto hq = PainterHighQualityEnabler(p);
+			const auto pillRect = myrtlrect(
+				from,
+				pillTop,
+				till - from,
+				pillHeight).translated(activeHorizontalShift, 0);
+			auto fillColor = _st.barFgActive->c;
+			fillColor.setAlpha(40);
+			auto borderColor = _st.barFgActive->c;
+			borderColor.setAlpha(95);
+			p.setPen(QPen(borderColor, st::lineWidth));
+			p.setBrush(fillColor);
+			const auto radius = pillRect.height() / 2.;
+			p.drawRoundedRect(
+				QRectF(pillRect).adjusted(0.5, 0.5, -0.5, -0.5),
+				radius,
+				radius);
+		}
+	}
 	const auto drawSection = [&](Section &section) {
 		// const auto activeWidth = _st.barSnapToLabel
 		// 	? section.contentWidth
@@ -357,28 +395,6 @@ void ChatsFiltersTabs::paintEvent(QPaintEvent *e) {
 	if (raisedIndex >= 0) {
 		index = raisedIndex;
 		drawSection(*_sections[raisedIndex].section);
-	}
-	if (_st.barSnapToLabel) {
-		const auto drawRect = [&](QRect rect, bool active) {
-			const auto &bar = active ? _barActive : _bar;
-			if (bar) {
-				bar->paint(p, rect);
-			} else {
-				p.fillRect(rect, active ? _st.barFgActive : _st.barFg);
-			}
-		};
-		const auto add = _st.barStroke / 2;
-		const auto from = std::max(range.left - add, 0);
-		const auto till = std::min(range.left + range.width + add, width());
-		if (from < till) {
-			drawRect(
-				myrtlrect(
-					from,
-					_st.barTop,
-					till - from,
-					_st.barStroke).translated(activeHorizontalShift, 0),
-				true);
-		}
 	}
 }
 

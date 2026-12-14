@@ -484,6 +484,10 @@ rpl::producer<bool> ChatFilters::tagsEnabledChanges() const {
 }
 
 void ChatFilters::requestToggleTags(bool value, Fn<void()> fail) {
+	if (!_owner->session().premium()) {
+		_tagsEnabled = value;
+		return;
+	}
 	if (_toggleTagsRequestId) {
 		return;
 	}

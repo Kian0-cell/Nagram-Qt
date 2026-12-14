@@ -18,12 +18,12 @@ windowBigDefaultWidth: 1024px;
 windowBigDefaultHeight: 768px;
 
 windowTitleMenu: Menu(menuWithIcons) {
-	itemPadding: margins(54px, 10px, 60px, 10px);
+	itemPadding: margins(54px, 11px, 60px, 11px);
 	itemToggleShift: 43px;
 }
 windowTitlePopup: PopupMenu(popupMenuWithIcons) {
 	menu: windowTitleMenu;
-	radius: 12px;
+	radius: 14px;
 }
 
 windowShellMinWidth: 240px;

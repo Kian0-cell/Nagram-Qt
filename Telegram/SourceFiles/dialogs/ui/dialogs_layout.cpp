@@ -505,16 +505,74 @@ void PaintRow(
 		p.translate(swipeMirrored ? swipeTranslation : -swipeTranslation, 0);
 	}
 	p.fillRect(geometry, context.currentBg);
-	const auto cardInsetH = style::ConvertScale(context.narrow ? 4 : 6);
-	const auto cardInsetV = style::ConvertScale(2);
-	const auto cardRadius = style::ConvertScale(10);
+	const auto cardInsetH = style::ConvertScale(context.narrow ? 4 : 8);
+	const auto cardInsetV = style::ConvertScale(3);
+	const auto cardRadius = style::ConvertScale(13);
 	const auto cardRect = geometry.marginsRemoved(
 		QMargins(cardInsetH, cardInsetV, cardInsetH, cardInsetV));
-	if (context.active || context.selected) {
+	const auto isPinned = entry
+		&& (entry->isPinnedDialog(context.filter)
+			|| Nagram::Chats::ShowsPinnedIcon(entry, context.filter));
+	{
 		auto hq = PainterHighQualityEnabler(p);
-		p.setPen(Qt::NoPen);
-		p.setBrush(bg);
-		p.drawRoundedRect(cardRect, cardRadius, cardRadius);
+		const auto cardRectF = QRectF(cardRect).adjusted(0.5, 0.5, -0.5, -0.5);
+		if (context.active) {
+			auto borderColor = st::windowBgActive->c;
+			borderColor.setAlpha(130);
+			p.setPen(QPen(borderColor, st::lineWidth));
+			p.setBrush(bg);
+			p.drawRoundedRect(cardRectF, cardRadius, cardRadius);
+			if (!context.narrow) {
+				const auto barW = style::ConvertScale(3);
+				const auto barH = std::min(
+					style::ConvertScale(26),
+					std::max(0, cardRect.height() - style::ConvertScale(16)));
+				const auto barY = cardRect.y() + (cardRect.height() - barH) / 2;
+				const auto barX = cardRect.x() + style::ConvertScale(3);
+				p.setPen(Qt::NoPen);
+				p.setBrush(st::windowBgActive);
+				p.drawRoundedRect(
+					QRectF(barX, barY, barW, barH),
+					barW / 2.,
+					barW / 2.);
+			}
+		} else if (context.selected) {
+			auto borderColor = st::windowSubTextFg->c;
+			borderColor.setAlpha(58);
+			p.setPen(QPen(borderColor, st::lineWidth));
+			p.setBrush(bg);
+			p.drawRoundedRect(cardRectF, cardRadius, cardRadius);
+		} else if (isPinned) {
+			auto fillColor = st::windowBgActive->c;
+			fillColor.setAlpha(30);
+			auto borderColor = st::windowBgActive->c;
+			borderColor.setAlpha(82);
+			p.setPen(QPen(borderColor, st::lineWidth));
+			p.setBrush(fillColor);
+			p.drawRoundedRect(cardRectF, cardRadius, cardRadius);
+			if (!context.narrow) {
+				const auto barW = style::ConvertScale(2);
+				const auto barH = style::ConvertScale(16);
+				const auto barY = cardRect.y() + (cardRect.height() - barH) / 2;
+				const auto barX = cardRect.x() + style::ConvertScale(3);
+				auto barColor = st::windowBgActive->c;
+				barColor.setAlpha(190);
+				p.setPen(Qt::NoPen);
+				p.setBrush(barColor);
+				p.drawRoundedRect(
+					QRectF(barX, barY, barW, barH),
+					barW / 2.,
+					barW / 2.);
+			}
+		} else {
+			auto fillColor = st::windowFg->c;
+			fillColor.setAlpha(7);
+			auto borderColor = st::windowSubTextFg->c;
+			borderColor.setAlpha(20);
+			p.setPen(QPen(borderColor, st::lineWidth));
+			p.setBrush(fillColor);
+			p.drawRoundedRect(cardRectF, cardRadius, cardRadius);
+		}
 	}
 	if (Nagram::Privacy::DemoMode()) {
 		p.setFont(st::semiboldFont);

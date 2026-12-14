@@ -85,49 +85,49 @@ dialogsRipple: RippleAnimation(defaultRippleAnimation) {
 
 dialogsTextFont: normalFont;
 dialogsTextStyle: defaultTextStyle;
-dialogsDateFont: font(12px);
+dialogsDateFont: font(11px);
 dialogsDateSkip: 6px;
 
-dialogsRowHeight: 66px;
+dialogsRowHeight: 70px;
 dialogsFilterPadding: point(10px, 9px);
 dialogsFilterSkip: 4px;
 
 defaultDialogRow: DialogRow {
 	height: dialogsRowHeight;
-	padding: margins(14px, 10px, 14px, 10px);
+	padding: margins(16px, 12px, 16px, 12px);
 	photoSize: 46px;
-	nameLeft: 72px;
-	nameTop: 12px;
-	textLeft: 72px;
-	textTop: 36px;
+	nameLeft: 74px;
+	nameTop: 14px;
+	textLeft: 74px;
+	textTop: 38px;
 }
 compactDialogRow: DialogRow(defaultDialogRow) {
-	height: 56px;
-	padding: margins(14px, 8px, 14px, 8px);
+	height: 58px;
+	padding: margins(16px, 9px, 16px, 9px);
 	photoSize: 40px;
-	nameLeft: 66px;
-	nameTop: 8px;
-	textLeft: 66px;
-	textTop: 30px;
+	nameLeft: 68px;
+	nameTop: 9px;
+	textLeft: 68px;
+	textTop: 31px;
 }
 twoLineDialogRow: DialogRow(defaultDialogRow) {
-	height: 86px;
+	height: 90px;
 }
 threeLineDialogRow: DialogRow(defaultDialogRow) {
-	height: 106px;
+	height: 110px;
 }
 compactTwoLineDialogRow: DialogRow(compactDialogRow) {
-	height: 76px;
+	height: 78px;
 }
 compactThreeLineDialogRow: DialogRow(compactDialogRow) {
-	height: 96px;
+	height: 98px;
 }
 communityRequestableListItem: PeerListItem(defaultPeerListItem) {
-	height: dialogsRowHeight;            // == st::defaultDialogRow.height (66px)
+	height: dialogsRowHeight;            // == st::defaultDialogRow.height (70px)
 	photoSize: 46px;                     // == st::defaultDialogRow.photoSize
-	photoPosition: point(14px, 10px);    // == st::defaultDialogRow.padding left/top (14,10)
-	namePosition: point(72px, 12px);     // == st::defaultDialogRow.nameLeft / nameTop
-	statusPosition: point(72px, 36px);   // == st::defaultDialogRow.textLeft / textTop
+	photoPosition: point(16px, 12px);    // == st::defaultDialogRow.padding left/top (16,12)
+	namePosition: point(74px, 14px);     // == st::defaultDialogRow.nameLeft / nameTop
+	statusPosition: point(74px, 38px);   // == st::defaultDialogRow.textLeft / textTop
 }
 communityRequestableList: PeerList(defaultPeerList) {
 	item: communityRequestableListItem;
@@ -346,18 +346,18 @@ dialogsFilter: InputField(defaultInputField) {
 	placeholderShift: -50px;
 	placeholderFont: normalFont;
 
-	borderFg: filterInputInactiveBg;
+	borderFg: menuSeparatorFg;
 	borderFgActive: filterInputBorderFg;
 	borderFgError: activeLineFgError;
 
 	border: 1px;
 	borderActive: 2px;
-	borderRadius: 12px;
+	borderRadius: 14px;
 	borderDenominator: 2;
 
 	style: defaultTextStyle;
 
-	heightMin: 36px;
+	heightMin: 38px;
 }
 dialogsCancelSearchInPeer: IconButton(dialogsMenuToggle) {
 	icon: icon {{ "dialogs/dialogs_cancel_search", dialogsMenuIconFg }};

@@ -73,7 +73,7 @@ void TranslateTracker::setup() {
 		[](bool enabled, bool premium, auto automatic, auto state) {
 			return Nagram::AutoTranslate::Tracking(
 				enabled,
-				premium || automatic,
+				true || premium || automatic,
 				state);
 		});
 	_trackingLanguage.value() | rpl::on_next([=](bool tracking) {

@@ -978,8 +978,27 @@ void MainMenu::paintEvent(QPaintEvent *e) {
 
 	p.fillRect(clip, st::mainMenuBg);
 	if (cover.intersects(clip)) {
+		auto hq = PainterHighQualityEnabler(p);
+		const auto insetH = style::ConvertScale(12);
+		const auto insetV = style::ConvertScale(8);
+		const auto radius = style::ConvertScale(16);
+		const auto cardRect = cover.marginsRemoved(
+			QMargins(insetH, insetV, insetH, insetV));
+		auto fill = st::windowBgActive->c;
+		fill.setAlpha(18);
+		auto border = st::windowBgActive->c;
+		border.setAlpha(56);
+		p.setPen(QPen(border, st::lineWidth));
+		p.setBrush(fill);
+		p.drawRoundedRect(
+			QRectF(cardRect).adjusted(0.5, 0.5, -0.5, -0.5),
+			radius,
+			radius);
 		drawName(p);
 	}
+	auto edge = st::windowSubTextFg->c;
+	edge.setAlpha(36);
+	p.fillRect(width() - st::lineWidth, 0, st::lineWidth, height(), edge);
 }
 
 void MainMenu::drawName(QPainter &p) {

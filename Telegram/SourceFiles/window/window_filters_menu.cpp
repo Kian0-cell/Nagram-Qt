@@ -151,6 +151,14 @@ void FiltersMenu::setup() {
 		p.setPen(Qt::NoPen);
 		p.setBrush(st::windowFiltersButton.textBg);
 		p.drawRect(clip);
+		auto edge = st::windowSubTextFg->c;
+		edge.setAlpha(32);
+		p.fillRect(
+			_outer.width() - st::lineWidth,
+			clip.top(),
+			st::lineWidth,
+			clip.height(),
+			edge);
 	}, _outer.lifetime());
 
 	_parent->heightValue(

@@ -25,11 +25,11 @@ inline const auto kCustomDoh = Option<QString>{
 inline constexpr auto kTransferFlags = static_cast<unsigned>(Flag::LocalOnly)
 	| static_cast<unsigned>(Flag::RequiresRestart);
 inline const auto kDownloadSpeedBoost = Option<QString>{
-	"nagram.downloadSpeedBoost", Scope::Device, u"none"_q,
+	"nagram.downloadSpeedBoost", Scope::Device, u"fast"_q,
 	Category::Network, "lng_nagram_download_speed_boost",
 	kTransferFlags, ValidDownloadBoost };
 inline constexpr auto kUploadSpeedBoost = Option<bool>{
-	"nagram.uploadSpeedBoost", Scope::Device, false,
+	"nagram.uploadSpeedBoost", Scope::Device, true,
 	Category::Network, "lng_nagram_upload_speed_boost",
 	kTransferFlags };
 

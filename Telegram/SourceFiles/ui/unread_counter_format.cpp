@@ -15,7 +15,18 @@ QString FormatUnreadCounter(
 		return QString();
 	}
 	if (!narrow) {
-		return QString::number(unreadCounter);
+		if (unreadCounter < 1'000) {
+			return QString::number(unreadCounter);
+		} else if (unreadCounter < 10'000) {
+			const auto tenths = unreadCounter / 100;
+			return (tenths % 10)
+				? (QString::number(tenths / 10)
+					+ '.'
+					+ QString::number(tenths % 10)
+					+ 'K')
+				: (QString::number(tenths / 10) + 'K');
+		}
+		return FormatUnreadCounterShort(unreadCounter);
 	}
 	if (hasMentionOrReaction && (unreadCounter > 999)) {
 		return u"99+"_q;

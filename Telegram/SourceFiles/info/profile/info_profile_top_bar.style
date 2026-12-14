@@ -48,12 +48,12 @@ infoTopBarBlackGroup: IconButton(infoTopBarSearch) {
 	iconPosition: point(15px, -1px);
 	ripple: universalRippleAnimation;
 }
-infoProfileTopBarTitleTop: 113px;
-infoProfileTopBarStatusTop: 134px;
-infoProfileTopBarPhotoTop: 24px;
+infoProfileTopBarTitleTop: 118px;
+infoProfileTopBarStatusTop: 140px;
+infoProfileTopBarPhotoTop: 22px;
 infoProfileTopBarPhotoBgShift: 55px;
 infoProfileTopBarPhotoBgNoActionsShift: 30px;
-infoProfileTopBarPhotoSize: 80px;
+infoProfileTopBarPhotoSize: 86px;
 infoProfileTopBarLastSeenSkip: point(8px, 1px);
 infoProfileTopBarGiftSize: 20px;
 infoProfileTopBarGiftLeft: point(15px, 13px);
@@ -63,11 +63,11 @@ infoProfileTopBarGiftRight: point(50px, 13px);
 infoProfileTopBarGiftTopRight: point(30px, 4px);
 infoProfileTopBarGiftBottomRight: point(40px, 13px);
 infoProfileTopBarActionButtonShadow: BoxShadow {
-	blurRadius: 1px;
-	offset: point(0px, 0px);
-	opacity: 0.25;
+	blurRadius: 6px;
+	offset: point(0px, 2px);
+	opacity: 0.14;
 }
-infoProfileTopBarActionButtonsSpace: 10px;
+infoProfileTopBarActionButtonsSpace: 12px;
 infoProfileTopBarActionMenuSkip: 10px;
 infoProfileTopBarActionMessage: icon{{ "profile/message-23x23", windowBoldFg }};
 infoProfileTopBarActionMute: icon{{ "profile/mute-23x23", windowBoldFg }};
@@ -85,7 +85,7 @@ infoProfileTopBarActionStory: icon{{ "profile/add_story-23x23", windowBoldFg }};
 infoProfileTopBarActionSetPhoto: icon{{ "photo_editor/camera-24x24", windowBoldFg }};
 infoProfileTopBarActionEditInfo: icon{{ "profile/edit_info-23x23", windowBoldFg }};
 infoProfileTopBarTopicStatusButton: RoundButton(defaultTableSmallButton) {
-	radius: 4px;
+	radius: 8px;
 }
 infoProfileTopBarShowLastSeen: RoundButton(defaultActiveButton) {
 	textFg: windowBoldFg;

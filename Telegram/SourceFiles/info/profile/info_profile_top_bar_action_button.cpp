@@ -153,15 +153,23 @@ void TopBarActionButton::paintEvent(QPaintEvent *e) {
 	p.setBrush(_bgColor);
 	{
 		auto hq = PainterHighQualityEnabler(p);
-		p.drawRoundedRect(rect(), st::boxRadius, st::boxRadius);
+		const auto cardRadius = style::ConvertScale(14);
+		auto cardBorder = st::windowSubTextFg->c;
+		cardBorder.setAlpha(44);
+		p.setPen(QPen(cardBorder, st::lineWidth));
+		p.drawRoundedRect(
+			QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5),
+			cardRadius,
+			cardRadius);
 
 		const auto hovered = _rippleColor
 			? _overAnimation.value((isOver() || _dragHover) ? 1. : 0.)
 			: 0.;
 		if (hovered > 0.) {
 			p.setOpacity(progress * hovered);
+			p.setPen(Qt::NoPen);
 			p.setBrush(*_rippleColor);
-			p.drawRoundedRect(rect(), st::boxRadius, st::boxRadius);
+			p.drawRoundedRect(rect(), cardRadius, cardRadius);
 			p.setOpacity(progress);
 		}
 		if (_dragHover) {

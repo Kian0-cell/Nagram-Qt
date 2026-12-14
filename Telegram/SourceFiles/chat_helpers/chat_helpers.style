@@ -539,16 +539,16 @@ emojiCategoryIconTop: 6px;
 emojiPanAnimation: PanelAnimation(defaultPanelAnimation) {
 	fadeBg: emojiPanBg;
 }
-emojiPanWidth: 345px;
-emojiPanMinHeight: 278px;
-emojiPanMaxHeight: 640px;
+emojiPanWidth: 360px;
+emojiPanMinHeight: 286px;
+emojiPanMaxHeight: 650px;
 emojiPanHeightRatio: 0.75;
 emojiPanShowDuration: 200;
 emojiPanDuration: 200;
 emojiPanHover: windowBgOver;
 emojiPanSlideDuration: 200;
 emojiPanArea: size(34px, 32px);
-emojiPanRadius: 8px;
+emojiPanRadius: 16px;
 emojiPanReactionsPreviewPadding: margins(10px, 20px, 10px, 20px);
 emojiPanEmojiPreviewMinHeight: 160px;
 emojiPanEmojiPreviewRadius: 8px + 8px + 4px;

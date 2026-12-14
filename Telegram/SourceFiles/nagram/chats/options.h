@@ -86,13 +86,13 @@ inline const auto kRecentFolderIds = Option<QString>{
 	Category::Chats, "lng_nagram_recent_chats",
 	static_cast<unsigned>(Flag::Hidden), ValidFolderIds };
 inline constexpr auto kHideSponsoredMessages = Option<bool>{
-	"nagram.hideSponsoredMessages", Scope::Device, false,
+	"nagram.hideSponsoredMessages", Scope::Device, true,
 	Category::Chats, "lng_nagram_hide_sponsored_messages" };
 inline constexpr auto kHideProxySponsor = Option<bool>{
-	"nagram.hideProxySponsor", Scope::Device, false,
+	"nagram.hideProxySponsor", Scope::Device, true,
 	Category::Chats, "lng_nagram_hide_proxy_sponsor" };
 inline constexpr auto kHidePremiumPromotions = Option<bool>{
-	"nagram.hidePremiumPromotions", Scope::Device, false,
+	"nagram.hidePremiumPromotions", Scope::Device, true,
 	Category::Chats, "lng_nagram_hide_premium_promotions" };
 inline constexpr auto kHideBirthdaySuggestions = Option<bool>{
 	"nagram.hideBirthdaySuggestions", Scope::Device, false,

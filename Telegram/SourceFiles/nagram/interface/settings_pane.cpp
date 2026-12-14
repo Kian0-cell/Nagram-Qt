@@ -13,6 +13,7 @@
 #include "settings/sections/settings_main.h"
 #include "settings/settings_builder.h"
 #include "settings/settings_search.h"
+#include "ui/painter.h"
 #include "ui/rp_widget.h"
 #include "ui/widgets/buttons.h"
 #include "window/main_window.h"
@@ -169,7 +170,26 @@ void Placeholder::paintEvent(QPaintEvent *e) {
 	p.fillRect(e->rect(), st::windowBg);
 	const auto logo = st::nagramSettingsPlaceholderLogo;
 	const auto skip = st::nagramSettingsPlaceholderSkip;
-	const auto &font = st::normalFont;
+	const auto &font = st::semiboldFont;
+	const auto cardW = std::min(width() - style::ConvertScale(48), style::ConvertScale(320));
+	const auto cardH = logo + skip + font->height + style::ConvertScale(64);
+	if (cardW > style::ConvertScale(120) && height() > cardH) {
+		auto hq = PainterHighQualityEnabler(p);
+		const auto cardRect = QRect(
+			(width() - cardW) / 2,
+			(height() - cardH) / 2,
+			cardW,
+			cardH);
+		const auto radius = style::ConvertScale(20);
+		auto border = st::windowSubTextFg->c;
+		border.setAlpha(38);
+		p.setPen(QPen(border, st::lineWidth));
+		p.setBrush(st::windowBgOver);
+		p.drawRoundedRect(
+			QRectF(cardRect).adjusted(0.5, 0.5, -0.5, -0.5),
+			radius,
+			radius);
+	}
 	const auto top = (height() - logo - skip - font->height) / 2;
 	p.drawImage((width() - logo) / 2, top, _logo);
 	p.setFont(font);
@@ -413,15 +433,34 @@ void Pane::markRow(not_null<Ui::SettingsButton*> button) {
 	}, mark->lifetime());
 	mark->paintRequest() | rpl::on_next([=] {
 		auto p = QPainter(mark);
+		auto hq = PainterHighQualityEnabler(p);
+		const auto insetH = style::ConvertScale(10);
+		const auto insetV = style::ConvertScale(2);
+		const auto radius = style::ConvertScale(11);
+		const auto cardRect = mark->rect().marginsRemoved(
+			QMargins(insetH, insetV, insetH, insetV));
 		auto fill = st::windowBgActive->c;
 		fill.setAlphaF(kCurrentRowOpacity);
-		p.fillRect(mark->rect(), fill);
-		p.fillRect(
-			0,
-			0,
-			st::lineWidth * 3,
-			mark->height(),
-			st::windowBgActive);
+		auto border = st::windowBgActive->c;
+		border.setAlpha(96);
+		p.setPen(QPen(border, st::lineWidth));
+		p.setBrush(fill);
+		p.drawRoundedRect(
+			QRectF(cardRect).adjusted(0.5, 0.5, -0.5, -0.5),
+			radius,
+			radius);
+		const auto barW = style::ConvertScale(3);
+		const auto barH = std::min(
+			style::ConvertScale(18),
+			std::max(0, cardRect.height() - style::ConvertScale(10)));
+		const auto barX = cardRect.x() + style::ConvertScale(3);
+		const auto barY = cardRect.y() + (cardRect.height() - barH) / 2;
+		p.setPen(Qt::NoPen);
+		p.setBrush(st::windowBgActive);
+		p.drawRoundedRect(
+			QRectF(barX, barY, barW, barH),
+			barW / 2.,
+			barW / 2.);
 	}, mark->lifetime());
 	mark->show();
 	_currentRow = mark;
@@ -461,7 +500,11 @@ void Pane::close() {
 }
 
 void Pane::paintEvent(QPaintEvent *e) {
-	QPainter(this).fillRect(e->rect(), st::windowBg);
+	auto p = QPainter(this);
+	p.fillRect(e->rect(), st::windowBg);
+	auto sep = st::windowSubTextFg->c;
+	sep.setAlpha(34);
+	p.fillRect(width() - st::lineWidth, 0, st::lineWidth, height(), sep);
 }
 
 bool Pane::eventFilter(QObject *object, QEvent *e) {

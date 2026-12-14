@@ -1,9 +1,9 @@
 using "ui/basic.style";
 
 nagramAppIconPreview: 96px;
-nagramSettingsPlaceholderLogo: 96px;
-nagramSettingsPlaceholderSkip: 16px;
-nagramSettingsDetailWidth: 560px;
+nagramSettingsPlaceholderLogo: 88px;
+nagramSettingsPlaceholderSkip: 18px;
+nagramSettingsDetailWidth: 640px;
 nagramAppIconPreviewMargin: margins(0px, 4px, 0px, 12px);
 nagramMutualContactIcon: icon {{ "nagram/mutual_contact-24x24", windowSubTextFg }};
 nagramMutualContactIconOver: icon {{ "nagram/mutual_contact-24x24", windowSubTextFgOver }};

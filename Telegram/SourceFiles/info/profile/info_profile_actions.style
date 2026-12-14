@@ -7,9 +7,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 using "info/info.style";
 
-infoProfileLabeledPadding: margins(23px, 9px, 20px, 7px);
-infoProfileLabeledUsernamePadding: margins(23px, 9px, 20px, 7px);
-infoProfilePersonalChannelPadding: margins(79px, 9px, 20px, 7px);
+infoProfileLabeledPadding: margins(24px, 11px, 22px, 9px);
+infoProfileLabeledUsernamePadding: margins(24px, 11px, 22px, 9px);
+infoProfilePersonalChannelPadding: margins(80px, 11px, 22px, 9px);
 infoProfileLabeledButtonQrRightSkip: 0px;
 infoIconInformation: icon {{ "info/info_information", infoIconFg }};
 infoIconAddMember: icon {{ "info/info_add_member", infoIconFg }};

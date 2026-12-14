@@ -56,6 +56,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/text/text_options.h"
 #include "ui/text/text_utilities.h"
 #include "ui/toast/toast.h"
+#include "ui/painter.h"
 #include "ui/power_saving.h"
 #include "ui/rect.h"
 #include "window/window_session_controller.h"
@@ -1326,6 +1327,20 @@ void ReplyKeyboard::Style::paintButton(
 		bool paused) const {
 	const auto &rect = button.rect;
 	paintButtonBg(p, st, rect, button.color, rounding, button.howMuchOver);
+	{
+		auto hq = PainterHighQualityEnabler(p);
+		const auto radius = style::ConvertScale(8);
+		auto border = (button.howMuchOver > 0.05)
+			? st::windowBgActive->c
+			: st::windowSubTextFg->c;
+		border.setAlpha((button.howMuchOver > 0.05) ? 96 : 40);
+		p.setPen(QPen(border, st::lineWidth));
+		p.setBrush(Qt::NoBrush);
+		p.drawRoundedRect(
+			QRectF(rect).adjusted(0.5, 0.5, -0.5, -0.5),
+			radius,
+			radius);
+	}
 	if (button.ripple) {
 		const auto color = st
 			? &st->msgBotKbRippleBg()->c
