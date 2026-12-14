@@ -53,7 +53,6 @@ private:
 Progress::Progress(QWidget *parent)
 : RpWidget(parent)
 , _animation([=] { animationStep(); }, st::connectingRadial) {
-	setAttribute(Qt::WA_OpaquePaintEvent);
 	setAttribute(Qt::WA_TransparentForMouseEvents);
 	resize(st::connectingRadial.size);
 
@@ -69,7 +68,6 @@ Progress::Progress(QWidget *parent)
 void Progress::paintEvent(QPaintEvent *e) {
 	auto p = QPainter(this);
 
-	p.fillRect(e->rect(), st::windowBg);
 	const auto &st = st::connectingRadial;
 	const auto shift = st.thickness - (st.thickness / 2);
 	_animation.draw(
@@ -177,7 +175,7 @@ void ConnectionState::Widget::ProxyIcon::refreshCacheImages() {
 			size() * style::DevicePixelRatio(),
 			QImage::Format_ARGB32_Premultiplied);
 		image.setDevicePixelRatio(style::DevicePixelRatio());
-		image.fill(st::windowBg->c);
+		image.fill(Qt::transparent);
 		{
 			auto p = QPainter(&image);
 			icon.paint(
@@ -544,19 +542,38 @@ void ConnectionState::Widget::paintEvent(QPaintEvent *e) {
 	auto p = QPainter(this);
 	auto hq = PainterHighQualityEnabler(p);
 
-	p.setPen(Qt::NoPen);
-	p.setBrush(st::windowBg);
 	const auto inner = innerRect();
-	const auto content = contentRect();
 	const auto text = textRect();
-	const auto left = inner.topLeft();
-	const auto right = content.topLeft() + QPoint(content.width(), 0);
-	st::connectingLeftShadow.paint(p, left, width());
-	st::connectingLeft.paint(p, left, width());
-	st::connectingRightShadow.paint(p, right, width());
-	st::connectingRight.paint(p, right, width());
-	st::connectingBodyShadow.fill(p, content);
-	st::connectingBody.fill(p, content);
+	if (inner.width() > 0 && inner.height() > 0) {
+		const auto radius = inner.height() / 2.;
+		auto shadow = st::windowShadowFg->c;
+		shadow.setAlpha(48);
+		p.setPen(Qt::NoPen);
+		p.setBrush(shadow);
+		p.drawRoundedRect(
+			QRectF(inner).adjusted(0., 1., 0., 1.),
+			radius,
+			radius);
+		const auto over = isOver();
+		auto fill = st::windowBgOver->c;
+		fill.setAlpha(242);
+		auto border = (over || _currentLayout.proxyEnabled)
+			? st::windowBgActive->c
+			: st::windowSubTextFg->c;
+		border.setAlpha(over ? 150 : (_currentLayout.proxyEnabled ? 110 : 68));
+		p.setPen(QPen(border, st::lineWidth));
+		p.setBrush(fill);
+		p.drawRoundedRect(
+			QRectF(inner).adjusted(0.5, 0.5, -0.5, -0.5),
+			radius,
+			radius);
+		auto gloss = st::windowFg->c;
+		gloss.setAlpha(18);
+		p.setPen(QPen(gloss, st::lineWidth));
+		p.drawLine(
+			QPointF(inner.left() + radius, inner.top() + 1.5),
+			QPointF(inner.right() - radius, inner.top() + 1.5));
+	}
 
 	const auto available = text.width();
 	if (available > 0 && !_currentLayout.text.isEmpty()) {

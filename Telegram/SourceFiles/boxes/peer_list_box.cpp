@@ -2185,9 +2185,6 @@ void PeerListContent::paintRowContent(
 	const auto peer = row->special() ? nullptr : row->peer().get();
 
 	const auto opacity = row->opacity();
-	const auto &bg = selected
-		? st.button.textBgOver
-		: st.button.textBg;
 	if (opacity < 1.) {
 		p.setOpacity(opacity);
 	}
@@ -2197,7 +2194,32 @@ void PeerListContent::paintRowContent(
 		}
 	});
 
-	p.fillRect(0, 0, outerWidth, _rowHeight, bg);
+	p.fillRect(0, 0, outerWidth, _rowHeight, st.button.textBg);
+	{
+		auto hq = PainterHighQualityEnabler(p);
+		const auto insetH = style::ConvertScale(10);
+		const auto insetV = style::ConvertScale(2);
+		const auto radius = style::ConvertScale(12);
+		const auto cardRect = QRect(
+			insetH,
+			insetV,
+			std::max(0, outerWidth - 2 * insetH),
+			std::max(0, _rowHeight - 2 * insetV));
+		if (cardRect.width() > 0 && cardRect.height() > 0) {
+			auto fill = selected ? st::windowBgActive->c : st::windowFg->c;
+			fill.setAlpha(selected ? 24 : 6);
+			auto border = selected
+				? st::windowBgActive->c
+				: st::windowSubTextFg->c;
+			border.setAlpha(selected ? 84 : 24);
+			p.setPen(QPen(border, st::lineWidth));
+			p.setBrush(fill);
+			p.drawRoundedRect(
+				QRectF(cardRect).adjusted(0.5, 0.5, -0.5, -0.5),
+				radius,
+				radius);
+		}
+	}
 	row->paintRipple(p, st, 0, 0, outerWidth);
 	row->paintUserpic(
 		p,

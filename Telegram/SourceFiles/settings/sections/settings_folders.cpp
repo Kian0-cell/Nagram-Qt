@@ -1084,22 +1084,9 @@ void BuildTagsSection(SectionBuilder &builder, not_null<FoldersState*> state) {
 	builder.addSkip();
 
 	builder.add([=](const WidgetContext &ctx) {
-		auto premium = Data::AmPremiumValue(session);
-		const auto about = Ui::AddDividerText(
+		Ui::AddDividerText(
 			ctx.container,
-			rpl::conditional(
-				rpl::duplicate(premium),
-				tr::lng_filters_enable_tags_about(tr::rich),
-				tr::lng_filters_enable_tags_about_premium(
-					lt_link,
-					tr::lng_effect_premium_link() | rpl::map([](QString t) {
-						return tr::link(std::move(t), u"internal:"_q);
-					}),
-					tr::rich)));
-		about->setClickHandlerFilter([=](const auto &...) {
-			Settings::ShowPremium(ctx.controller, u"folder_tags"_q);
-			return true;
-		});
+			tr::lng_filters_enable_tags_about(tr::rich));
 		return SectionBuilder::WidgetToAdd{};
 	});
 }

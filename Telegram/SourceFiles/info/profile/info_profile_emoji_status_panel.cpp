@@ -316,10 +316,6 @@ void EmojiStatusPanel::create(const Descriptor &descriptor) {
 bool EmojiStatusPanel::filter(
 		not_null<Window::SessionController*> controller,
 		EmojiStatusId chosenId) const {
-	if (chosenId && !controller->session().premium()) {
-		ShowPremiumPreviewBox(controller, PremiumFeature::EmojiStatus);
-		return false;
-	}
 	return true;
 }
 

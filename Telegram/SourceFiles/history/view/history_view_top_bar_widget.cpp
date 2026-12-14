@@ -712,12 +712,67 @@ void TopBarWidget::paintTopBar(QPainter &p) {
 			paintStatus(p, statusleft, statustop, statuswidth, width());
 		}
 	} else if (namePeer) {
+		if (_titleUserpicPeer != namePeer) {
+			_titleUserpicPeer = namePeer;
+			_titleUserpicView = {};
+		}
 		if (_titleNameVersion < namePeer->nameVersion()) {
 			_titleNameVersion = namePeer->nameVersion();
 			_title.setText(
 				st::msgNameStyle,
 				TopBarNameText(namePeer, _activeChat),
 				Ui::NameTextOptions());
+		}
+		const auto avatarSize = style::ConvertScale(34);
+		const auto avatarGap = style::ConvertScale(10);
+		const auto cardPadH = style::ConvertScale(10);
+		const auto cardPadV = style::ConvertScale(6);
+		const auto maxCardRight = width() - _rightTaken - style::ConvertScale(10);
+		const auto cardLeft = std::max(
+			style::ConvertScale(8),
+			nameleft - style::ConvertScale(6));
+		const auto estTextWidth = std::max(
+			_title.maxWidth() + style::ConvertScale(28),
+			style::ConvertScale(110));
+		const auto desiredCardW = cardPadH * 2
+			+ avatarSize
+			+ avatarGap
+			+ estTextWidth;
+		const auto cardW = std::clamp(
+			desiredCardW,
+			0,
+			std::max(0, maxCardRight - cardLeft));
+		if (cardW > avatarSize + cardPadH * 2) {
+			auto hq = PainterHighQualityEnabler(p);
+			const auto cardRect = QRect(
+				cardLeft,
+				cardPadV,
+				cardW,
+				std::max(0, st::topBarHeight - 2 * cardPadV));
+			const auto cardRadius = style::ConvertScale(14);
+			auto cardBorder = st::windowSubTextFg->c;
+			cardBorder.setAlpha(38);
+			p.setPen(QPen(cardBorder, st::lineWidth));
+			p.setBrush(st::windowBgOver);
+			p.drawRoundedRect(
+				QRectF(cardRect).adjusted(0.5, 0.5, -0.5, -0.5),
+				cardRadius,
+				cardRadius);
+
+			const auto avatarLeft = cardLeft + cardPadH;
+			const auto avatarTop = (st::topBarHeight - avatarSize) / 2;
+			namePeer->paintUserpic(
+				p,
+				_titleUserpicView,
+				avatarLeft,
+				avatarTop,
+				avatarSize);
+			const auto textLeft = avatarLeft + avatarSize + avatarGap;
+			const auto shift = std::max(0, textLeft - nameleft);
+			nameleft += shift;
+			statusleft = nameleft;
+			namewidth = std::max(0, cardLeft + cardW - cardPadH - nameleft);
+			statuswidth = namewidth;
 		}
 		if (const auto info = namePeer->botVerifyDetails()) {
 			if (!_titleBadge.ready(info)) {

@@ -762,12 +762,9 @@ void AddChatEmojiSettings(Builder::SectionBuilder &builder) {
 				u"custom"_q,
 				u"premium"_q,
 			},
-			.shown = rpl::combine(
-				Data::AmPremiumValue(builder.session()),
-				suggest
-					? suggest->toggledValue()
-					: rpl::single(Core::App().settings().suggestEmoji()),
-				rpl::mappers::_1 && rpl::mappers::_2),
+			.shown = suggest
+				? suggest->toggledValue()
+				: rpl::single(Core::App().settings().suggestEmoji()),
 		},
 		[](bool value) {
 			Core::App().settings().setSuggestAnimatedEmoji(value);

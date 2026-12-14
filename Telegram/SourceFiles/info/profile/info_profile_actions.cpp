@@ -1048,6 +1048,40 @@ auto AddActionButton(
 		std::move(toggleOn)
 	)->entity()->addClickHandler(std::move(callback));
 	result->finishAnimating();
+	{
+		const auto rawButton = result->entity();
+		const auto frame = Ui::CreateChild<Ui::RpWidget>(rawButton);
+		frame->setAttribute(Qt::WA_TransparentForMouseEvents);
+		rawButton->sizeValue() | rpl::on_next([=](QSize size) {
+			frame->setGeometry(QRect(QPoint(), size));
+		}, frame->lifetime());
+		frame->paintRequest() | rpl::on_next([=] {
+			auto p = QPainter(frame);
+			auto hq = PainterHighQualityEnabler(p);
+			const auto insetH = style::ConvertScale(10);
+			const auto insetV = style::ConvertScale(2);
+			const auto radius = style::ConvertScale(11);
+			const auto cardRect = frame->rect().marginsRemoved(
+				QMargins(insetH, insetV, insetH, insetV));
+			if (cardRect.width() <= 0 || cardRect.height() <= 0) {
+				return;
+			}
+			const auto over = rawButton->isOver();
+			auto fill = over ? st::windowBgActive->c : st::windowFg->c;
+			fill.setAlpha(over ? 20 : 6);
+			auto border = over
+				? st::windowBgActive->c
+				: st::windowSubTextFg->c;
+			border.setAlpha(over ? 84 : 26);
+			p.setPen(QPen(border, st::lineWidth));
+			p.setBrush(fill);
+			p.drawRoundedRect(
+				QRectF(cardRect).adjusted(0.5, 0.5, -0.5, -0.5),
+				radius,
+				radius);
+		}, frame->lifetime());
+		frame->show();
+	}
 	if (icon) {
 		object_ptr<Profile::FloatingIcon>(
 			result,
@@ -1426,6 +1460,34 @@ BlockPart DetailsFiller::makeInfo() {
 		object_ptr<Ui::VerticalLayout>(parent));
 	const auto raw = wrap.data();
 	const auto result = raw->entity();
+	result->paintRequest() | rpl::on_next([=] {
+		auto p = QPainter(result);
+		auto hq = PainterHighQualityEnabler(p);
+		const auto insetH = style::ConvertScale(10);
+		const auto insetV = style::ConvertScale(2);
+		const auto radius = style::ConvertScale(14);
+		const auto cardRect = result->rect().marginsRemoved(
+			QMargins(insetH, insetV, insetH, insetV));
+		if (cardRect.width() <= 0 || cardRect.height() <= 0) {
+			return;
+		}
+		auto fill = st::windowFg->c;
+		fill.setAlpha(7);
+		auto border = st::windowSubTextFg->c;
+		border.setAlpha(34);
+		p.setPen(QPen(border, st::lineWidth));
+		p.setBrush(fill);
+		p.drawRoundedRect(
+			QRectF(cardRect).adjusted(0.5, 0.5, -0.5, -0.5),
+			radius,
+			radius);
+		auto gloss = st::windowFg->c;
+		gloss.setAlpha(14);
+		p.setPen(QPen(gloss, st::lineWidth));
+		p.drawLine(
+			QPointF(cardRect.left() + radius, cardRect.top() + 1.5),
+			QPointF(cardRect.right() - radius, cardRect.top() + 1.5));
+	}, result->lifetime());
 	auto tracker = Ui::MultiSlideTracker();
 
 	// Fill context for a mention / hashtag / bot command link.

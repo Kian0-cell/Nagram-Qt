@@ -87,10 +87,11 @@ nagramChatToolsButton: IconButton(defaultIconButton) {
 }
 
 nagramCompactPopupMenu: PopupMenu(popupMenuWithIcons) {
-	scrollPadding: margins(0px, 3px, 0px, 3px);
+	scrollPadding: margins(0px, 6px, 0px, 6px);
+	radius: 12px;
 	menu: Menu(menuWithIcons) {
-		itemIconPosition: point(15px, 2px);
-		itemPadding: margins(54px, 5px, 17px, 5px);
+		itemIconPosition: point(16px, 4px);
+		itemPadding: margins(54px, 8px, 20px, 8px);
 	}
 }
 

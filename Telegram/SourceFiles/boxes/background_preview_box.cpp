@@ -771,15 +771,9 @@ void BackgroundPreviewBox::applyForPeer() {
 			lt_user,
 			rpl::single(_forPeer->shortName())),
 		st::backgroundConfirm,
-		Data::AmPremiumValue(&_forPeer->session()) | rpl::map(!_1));
+		rpl::single(false));
 	forBoth->setClickedCallback([=] {
-		if (_forPeer->session().premium()) {
-			applyForPeer(true);
-		} else {
-			ShowPremiumPreviewBox(
-				_controller->uiShow(),
-				PremiumFeature::Wallpapers);
-		}
+		applyForPeer(_forPeer->session().premium());
 	});
 	const auto cancel = CreateChild<RoundButton>(
 		overlay,

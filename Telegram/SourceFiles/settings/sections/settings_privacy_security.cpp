@@ -496,17 +496,7 @@ void SetupArchiveAndMute(
 	Ui::AddSkip(inner);
 	Ui::AddDividerText(inner, tr::lng_settings_auto_archive_about());
 
-	auto shown = rpl::single(
-		false
-	) | rpl::then(session->api().globalPrivacy().showArchiveAndMute(
-	) | rpl::filter(_1) | rpl::take(1));
-	auto premium = Data::AmPremiumValue(&controller->session());
-
-	using namespace rpl::mappers;
-	wrap->toggleOn(rpl::combine(
-		std::move(shown),
-		std::move(premium),
-		_1 || _2));
+	wrap->toggleOn(rpl::single(true));
 }
 
 namespace {
@@ -970,12 +960,6 @@ void BuildArchiveAndMuteSection(SectionBuilder &builder) {
 		privacy->reload();
 	}
 
-	auto shown = rpl::single(
-		false
-	) | rpl::then(privacy->showArchiveAndMute(
-	) | rpl::filter(rpl::mappers::_1) | rpl::take(1));
-	auto premium = Data::AmPremiumValue(session);
-
 	builder.scope([&] {
 		builder.addSkip();
 		builder.addSubsectionTitle({
@@ -1003,10 +987,7 @@ void BuildArchiveAndMuteSection(SectionBuilder &builder) {
 
 		builder.addSkip();
 		builder.addDividerText(tr::lng_settings_auto_archive_about());
-	}, rpl::combine(
-		std::move(shown),
-		std::move(premium),
-		rpl::mappers::_1 || rpl::mappers::_2));
+	}, rpl::single(true));
 }
 
 void BuildBotsAndWebsitesSection(SectionBuilder &builder) {

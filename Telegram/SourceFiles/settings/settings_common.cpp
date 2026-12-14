@@ -434,9 +434,9 @@ void Icon::paint(QPainter &p, int x, int y) const {
 				style::ConvertScale(3)));
 		const auto radius = style::ConvertScale(8);
 		auto fill = st::windowBgActive->c;
-		fill.setAlpha(22);
+		fill.setAlpha(26);
 		auto border = st::windowBgActive->c;
-		border.setAlpha(52);
+		border.setAlpha(60);
 		p.setPen(QPen(border, st::lineWidth));
 		p.setBrush(fill);
 		p.drawRoundedRect(
@@ -514,19 +514,20 @@ object_ptr<Button> CreateButtonWithIcon(
 		auto p = QPainter(frame);
 		auto hq = PainterHighQualityEnabler(p);
 		const auto insetH = style::ConvertScale(10);
-		const auto insetV = style::ConvertScale(2);
-		const auto radius = style::ConvertScale(10);
+		const auto insetV = style::ConvertScale(3);
+		const auto radius = style::ConvertScale(11);
 		const auto cardRect = frame->rect().marginsRemoved(
 			QMargins(insetH, insetV, insetH, insetV));
 		if (cardRect.width() <= 0 || cardRect.height() <= 0) {
 			return;
 		}
-		auto fill = st::windowFg->c;
-		fill.setAlpha(5);
-		auto border = button->isOver()
+		const auto over = button->isOver();
+		auto fill = over ? st::windowBgActive->c : st::windowFg->c;
+		fill.setAlpha(over ? 20 : 6);
+		auto border = over
 			? st::windowBgActive->c
 			: st::windowSubTextFg->c;
-		border.setAlpha(button->isOver() ? 72 : 24);
+		border.setAlpha(over ? 84 : 26);
 		p.setPen(QPen(border, st::lineWidth));
 		p.setBrush(fill);
 		p.drawRoundedRect(

@@ -323,6 +323,20 @@ void ServiceMessagePainter::PaintBubble(
 		const Ui::CornersPixmaps &corners,
 		QRect rect) {
 	Ui::FillRoundRect(p, rect, bg, corners);
+	if (rect.width() > 4 && rect.height() > 4) {
+		auto hq = PainterHighQualityEnabler(p);
+		const auto radius = std::min(
+			rect.height() / 2.,
+			double(Ui::HistoryServiceMsgRadius()));
+		auto rim = st::windowFg->c;
+		rim.setAlpha(30);
+		p.setPen(QPen(rim, st::lineWidth));
+		p.setBrush(Qt::NoBrush);
+		p.drawRoundedRect(
+			QRectF(rect).adjusted(0.5, 0.5, -0.5, -0.5),
+			radius,
+			radius);
+	}
 }
 
 void ServiceMessagePainter::PaintComplexBubble(

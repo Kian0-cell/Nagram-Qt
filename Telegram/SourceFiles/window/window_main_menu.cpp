@@ -385,6 +385,36 @@ MainMenu::MainMenu(
 		_telegram->moveToLeft(st::mainMenuFooterLeft, _footer->height() - st::mainMenuTelegramBottom - _telegram->height());
 		_version->moveToLeft(st::mainMenuFooterLeft, _footer->height() - st::mainMenuVersionBottom - _version->height());
 	}, _footer->lifetime());
+	_footer->paintRequest() | rpl::on_next([=] {
+		auto p = QPainter(_footer);
+		auto hq = PainterHighQualityEnabler(p);
+		const auto insetH = style::ConvertScale(12);
+		const auto top = std::max(
+			0,
+			_telegram->y() - style::ConvertScale(10));
+		const auto bottom = std::min(
+			_footer->height() - style::ConvertScale(8),
+			_version->y() + _version->height() + style::ConvertScale(10));
+		const auto cardRect = QRect(
+			insetH,
+			top,
+			std::max(0, _footer->width() - 2 * insetH),
+			std::max(0, bottom - top));
+		if (cardRect.width() <= 0 || cardRect.height() <= 0) {
+			return;
+		}
+		const auto radius = style::ConvertScale(12);
+		auto fill = st::windowFg->c;
+		fill.setAlpha(6);
+		auto border = st::windowSubTextFg->c;
+		border.setAlpha(28);
+		p.setPen(QPen(border, st::lineWidth));
+		p.setBrush(fill);
+		p.drawRoundedRect(
+			QRectF(cardRect).adjusted(0.5, 0.5, -0.5, -0.5),
+			radius,
+			radius);
+	}, _footer->lifetime());
 
 	rpl::combine(
 		heightValue(),
@@ -931,11 +961,12 @@ void MainMenu::updateInnerControlsGeometry() {
 void MainMenu::chooseEmojiStatus() {
 	if (_controller->showFrozenError()) {
 		return;
-	} else if (const auto widget = _badge->widget()) {
-		setupEmojiStatusDismiss();
-		_emojiStatusPanel->show(_controller, widget, _badge->sizeTag());
 	} else {
-		ShowPremiumPreviewBox(_controller, PremiumFeature::EmojiStatus);
+		const auto anchor = _badge->widget()
+			? static_cast<QWidget*>(_badge->widget())
+			: static_cast<QWidget*>(_setEmojiStatus.data());
+		setupEmojiStatusDismiss();
+		_emojiStatusPanel->show(_controller, anchor, _badge->sizeTag());
 	}
 }
 

@@ -23,6 +23,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "info/info_memento.h"
 #include "lang/lang_keys.h"
 #include "ui/boxes/confirm_box.h"
+#include "ui/painter.h"
 #include "ui/widgets/fields/input_field.h"
 #include "ui/widgets/buttons.h"
 #include "ui/widgets/labels.h"
@@ -147,6 +148,40 @@ void Members::setupHeader() {
 	_openMembers = Ui::CreateChild<Ui::SettingsButton>(
 		parent,
 		rpl::single(QString()));
+	{
+		const auto rawButton = _openMembers;
+		const auto frame = Ui::CreateChild<Ui::RpWidget>(rawButton);
+		frame->setAttribute(Qt::WA_TransparentForMouseEvents);
+		rawButton->sizeValue() | rpl::on_next([=](QSize size) {
+			frame->setGeometry(QRect(QPoint(), size));
+		}, frame->lifetime());
+		frame->paintRequest() | rpl::on_next([=] {
+			auto p = QPainter(frame);
+			auto hq = PainterHighQualityEnabler(p);
+			const auto insetH = style::ConvertScale(10);
+			const auto insetV = style::ConvertScale(4);
+			const auto radius = style::ConvertScale(12);
+			const auto cardRect = frame->rect().marginsRemoved(
+				QMargins(insetH, insetV, insetH, insetV));
+			if (cardRect.width() <= 0 || cardRect.height() <= 0) {
+				return;
+			}
+			const auto over = rawButton->isOver();
+			auto fill = over ? st::windowBgActive->c : st::windowFg->c;
+			fill.setAlpha(over ? 22 : 8);
+			auto border = over
+				? st::windowBgActive->c
+				: st::windowSubTextFg->c;
+			border.setAlpha(over ? 88 : 34);
+			p.setPen(QPen(border, st::lineWidth));
+			p.setBrush(fill);
+			p.drawRoundedRect(
+				QRectF(cardRect).adjusted(0.5, 0.5, -0.5, -0.5),
+				radius,
+				radius);
+		}, frame->lifetime());
+		frame->show();
+	}
 	// _openMembers->setAccessibleName(tr::lng_manage_peer_members(tr::now));
 
 	object_ptr<FloatingIcon>(

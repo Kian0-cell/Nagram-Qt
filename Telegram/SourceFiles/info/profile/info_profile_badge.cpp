@@ -277,7 +277,7 @@ Data::CustomEmojiSizeTag Badge::sizeTag() const {
 }
 
 rpl::producer<Badge::Content> BadgeContentForPeer(not_null<PeerData*> peer) {
-	const auto statusOnlyForPremium = peer->isUser();
+	const auto statusOnlyForPremium = peer->isUser() && !peer->isSelf();
 	return rpl::combine(
 		BadgeValue(peer),
 		ShownEmojiStatusIdValue(peer)

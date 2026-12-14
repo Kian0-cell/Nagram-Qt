@@ -506,8 +506,7 @@ bool Story::canDownloadIfPremium() const {
 }
 
 bool Story::canDownloadChecked() const {
-	return _peer->isSelf()
-		|| (canDownloadIfPremium() && _peer->session().premium());
+	return _peer->isSelf() || canDownloadIfPremium();
 }
 
 bool Story::canShare() const {
@@ -828,7 +827,7 @@ void Story::applyFields(
 			data.ventities().value_or_empty()),
 	};
 	if (const auto user = _peer->asUser()) {
-		if (!user->isVerified() && !user->isPremium()) {
+		if (!user->isVerified() && !user->isPremium() && false) {
 			caption = StripLinks(std::move(caption));
 		}
 	}

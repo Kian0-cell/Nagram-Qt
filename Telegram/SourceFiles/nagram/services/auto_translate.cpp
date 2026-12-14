@@ -202,22 +202,7 @@ QString ModeLabel(Mode mode, const QString &inherit) {
 }
 
 rpl::producer<QString> AboutValue(not_null<Main::Session*> session) {
-	return rpl::combine(
-		tr::lng_nagram_auto_translate_about(),
-		tr::lng_nagram_auto_translate_unavailable(),
-		Data::AmPremiumValue(session),
-		ForDevice().Value(kChatTranslationUseService),
-		ForDevice().Value(kServicesConfig)
-	) | rpl::map([](
-			const QString &about,
-			const QString &unavailable,
-			bool premium,
-			bool,
-			const QByteArray &) {
-		return (premium || ChatTranslationServiceActive())
-			? about
-			: (about + u"\n\n"_q + unavailable);
-	});
+	return tr::lng_nagram_auto_translate_about();
 }
 
 void DeviceModeBox(not_null<Ui::GenericBox*> box) {

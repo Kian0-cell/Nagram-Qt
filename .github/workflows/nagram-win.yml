@@ -39,7 +39,7 @@ jobs:
         # the Channel job posts together; a release asks for Release alone.
         config: ${{ fromJSON(inputs.config && format('["{0}"]', inputs.config) || '["Release"]') }}
         arch: ${{ fromJSON(inputs.archs || '["x64"]') }}
-        generator: [""]
+        generator: ["Ninja Multi-Config"]
 
     env:
       UPLOAD_ARTIFACT: "true"
@@ -49,6 +49,9 @@ jobs:
       # path of its configuration file.
       BUILD_CONFIG: ${{ matrix.config }}
       CI_UPDATES: ${{ inputs.config != 'Release' && github.event_name == 'push' && github.ref_name == github.event.repository.default_branch }}
+      SCCACHE_DIR: D:\sccache
+      SCCACHE_CACHE_SIZE: 1500M
+      SCCACHE_IGNORE_TIME_MACROS: "1"
 
     defaults:
       run:
@@ -100,11 +103,11 @@ jobs:
             'C:\Users\runneradmin\.rustup',
             'C:\Users\runneradmin\.cargo'
           )
-          foreach ($path in $paths) {
-            if (Test-Path $path) {
-              cmd /c rmdir /s /q "$path"
+          $paths | ForEach-Object -Parallel {
+            if (Test-Path $_) {
+              cmd /c rmdir /s /q "$_"
             }
-          }
+          } -ThrottleLimit 8
           Get-PSDrive -PSProvider FileSystem | Format-Table Name, Used, Free
 
       # Compilation on the x64 runner runs out of memory otherwise, in Debug
@@ -358,6 +361,32 @@ jobs:
           fi
           echo "TDESKTOP_BUILD_API=$API" >> $GITHUB_ENV
 
+      - name: Set up sccache.
+        if: env.ONLY_CACHE == 'false'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path 'D:\sccache-bin', $env:SCCACHE_DIR | Out-Null
+          $zip = 'D:\sccache-bin\sccache.zip'
+          Invoke-WebRequest -Uri 'https://github.com/mozilla/sccache/releases/download/v0.10.0/sccache-v0.10.0-x86_64-pc-windows-msvc.zip' -OutFile $zip
+          Expand-Archive -Path $zip -DestinationPath 'D:\sccache-bin' -Force
+          $exe = Get-ChildItem -Path 'D:\sccache-bin' -Filter 'sccache.exe' -Recurse | Select-Object -First 1
+          if (-not $exe) { throw 'sccache.exe not found' }
+          if ($exe.DirectoryName -ne 'D:\sccache-bin') {
+            Copy-Item -Path $exe.FullName -Destination 'D:\sccache-bin\sccache.exe' -Force
+          }
+          Remove-Item -Force $zip
+          Add-Content -Path $env:GITHUB_PATH -Value 'D:\sccache-bin'
+
+      - name: Restore sccache cache.
+        if: env.ONLY_CACHE == 'false'
+        id: cache-sccache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.SCCACHE_DIR }}
+          key: ${{ runner.OS }}-${{ matrix.arch }}-sccache-${{ matrix.config }}-${{ github.run_id }}
+          restore-keys: |
+            ${{ runner.OS }}-${{ matrix.arch }}-sccache-${{ matrix.config }}-
+
       - name: Nagram build.
         if: env.ONLY_CACHE == 'false'
         env:
@@ -365,9 +394,12 @@ jobs:
           NAGRAM_API_HASH: ${{ secrets.NAGRAM_API_HASH }}
           # The arm64 runner installs the latest Build Tools, and MSVC 14.52
           # flags upstream make_state<T>() calls on non-dependent objects
-          # with C4864, which Debug treats as an error.
-          CL: ${{ matrix.arch == 'arm64' && '/wd4864' || '' }}
+          # with C4864, which Debug treats as an error. /Brepro keeps MSVC
+          # object and PCH bytes deterministic across runner VMs for sccache.
+          CL: ${{ matrix.arch == 'arm64' && '/Brepro /wd4864' || '/Brepro' }}
         run: |
+          set "PATH=%TBUILD%\ThirdParty\ninja;%PATH%"
+          sccache --zero-stats
           cd %TBUILD%\%REPO_NAME%\Telegram
 
           call configure.bat ^
@@ -375,6 +407,8 @@ jobs:
           %TDESKTOP_BUILD_ARCH% ^
           %TDESKTOP_BUILD_API% ^
           -D CMAKE_CONFIGURATION_TYPES=%BUILD_CONFIG% ^
+          -D CMAKE_C_COMPILER_LAUNCHER=sccache ^
+          -D CMAKE_CXX_COMPILER_LAUNCHER=sccache ^
           -D DESKTOP_APP_TEST_APPS=OFF ^
           -D DESKTOP_APP_ENABLE_LTO=OFF ^
           -D CMAKE_COMPILE_WARNING_AS_ERROR=${{ env.BUILD_CONFIG == 'Debug' && 'ON' || 'OFF' }} ^
@@ -385,7 +419,29 @@ jobs:
 
           cmake --build ..\out --config %BUILD_CONFIG% --parallel
           if errorlevel 1 exit /b 1
+          sccache --show-stats
           if exist ..\out\nagram-tests\%BUILD_CONFIG%\test_nagram.exe ..\out\nagram-tests\%BUILD_CONFIG%\test_nagram.exe
+
+      - name: Stop sccache server.
+        if: (success() || failure()) && env.ONLY_CACHE == 'false'
+        run: sccache --stop-server || exit /b 0
+
+      - name: Save sccache cache.
+        if: (success() || failure()) && env.ONLY_CACHE == 'false'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.SCCACHE_DIR }}
+          key: ${{ runner.OS }}-${{ matrix.arch }}-sccache-${{ matrix.config }}-${{ github.run_id }}
+
+      - name: Drop superseded sccache caches.
+        if: github.ref_name == github.event.repository.default_branch && env.ONLY_CACHE == 'false'
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCCACHE_KEY: ${{ runner.OS }}-${{ matrix.arch }}-sccache-${{ matrix.config }}-${{ github.run_id }}
+        run: |
+          bash "$TBUILD/$REPO_NAME/tools/nagram/drop_superseded_caches.sh" "$SCCACHE_KEY"
 
       - name: Smoke test.
         if: env.ONLY_CACHE == 'false'

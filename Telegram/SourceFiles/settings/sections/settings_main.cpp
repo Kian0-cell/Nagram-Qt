@@ -506,7 +506,30 @@ void BuildInterfaceScale(SectionBuilder &builder) {
 	builder.add([](const WidgetContext &ctx) {
 		const auto window = &ctx.controller->window();
 		auto wrap = object_ptr<Ui::VerticalLayout>(ctx.container);
-		SetupInterfaceScale(window, wrap.data());
+		const auto raw = wrap.data();
+		raw->paintRequest() | rpl::on_next([=] {
+			auto p = QPainter(raw);
+			auto hq = PainterHighQualityEnabler(p);
+			const auto insetH = style::ConvertScale(10);
+			const auto insetV = style::ConvertScale(2);
+			const auto radius = style::ConvertScale(12);
+			const auto cardRect = raw->rect().marginsRemoved(
+				QMargins(insetH, insetV, insetH, insetV));
+			if (cardRect.width() <= 0 || cardRect.height() <= 0) {
+				return;
+			}
+			auto fill = st::windowFg->c;
+			fill.setAlpha(6);
+			auto border = st::windowSubTextFg->c;
+			border.setAlpha(30);
+			p.setPen(QPen(border, st::lineWidth));
+			p.setBrush(fill);
+			p.drawRoundedRect(
+				QRectF(cardRect).adjusted(0.5, 0.5, -0.5, -0.5),
+				radius,
+				radius);
+		}, raw->lifetime());
+		SetupInterfaceScale(window, raw);
 		return SectionBuilder::WidgetToAdd{ .widget = std::move(wrap) };
 	}, [] {
 		return SearchEntry{

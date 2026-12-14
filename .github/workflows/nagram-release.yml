@@ -363,9 +363,9 @@ jobs:
 
   nix:
     name: Nix
-    needs: [version, publish]
-    # Only stable releases go to the package managers.
-    if: ${{ !cancelled() && needs.version.result == 'success' && (needs.publish.result == 'success' || inputs.only == 'packages') && !contains(inputs.tag || github.ref_name, '-') }}
+    needs: [version, linux, publish]
+    # Only stable releases with a Linux archive go to Nix.
+    if: ${{ !cancelled() && needs.version.result == 'success' && (needs.linux.result == 'success' || inputs.only == 'packages') && (needs.publish.result == 'success' || inputs.only == 'packages') && !contains(inputs.tag || github.ref_name, '-') }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write

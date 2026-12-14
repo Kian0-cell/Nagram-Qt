@@ -49,6 +49,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "main/main_session.h"
 #include "settings/sections/settings_premium.h"
 #include "settings/settings_common.h"
+#include "storage/storage_account.h"
 #include "ui/boxes/boost_box.h"
 #include "ui/chat/chat_style.h"
 #include "ui/chat/chat_theme.h"
@@ -571,6 +572,33 @@ void Set(
 		).done(done).fail(fail).send();
 	};
 	if (peer->isSelf()) {
+		if (!peer->session().premium()) {
+			auto &local = peer->session().local();
+			if (values.forProfile) {
+				local.writePref<int>(
+					"nagram.local_profile_color_index",
+					int(values.colorIndex));
+				local.writePref<QByteArray>(
+					"nagram.local_profile_color_emoji",
+					QByteArray::number(qulonglong(values.backgroundEmojiId)));
+			} else {
+				local.writePref<int>(
+					"nagram.local_color_index",
+					int(values.colorIndex));
+				local.writePref<QByteArray>(
+					"nagram.local_color_emoji",
+					QByteArray::number(qulonglong(values.backgroundEmojiId)));
+			}
+			if (values.statusChanged
+				&& (values.statusId || peer->emojiStatusId())) {
+				peer->owner().emojiStatuses().set(
+					peer,
+					values.statusId,
+					values.statusUntil);
+			}
+			done();
+			return;
+		}
 		using Flag = MTPaccount_UpdateColor::Flag;
 		using ColorFlag = MTPDpeerColor::Flag;
 		send(MTPaccount_UpdateColor(
@@ -625,13 +653,6 @@ void Set(
 bool ShowPremiumPreview(
 		std::shared_ptr<ChatHelpers::Show> show,
 		not_null<PeerData*> peer) {
-	if (!peer->isSelf() || show->session().premium()) {
-		return false;
-	}
-	if (const auto controller = show->resolveWindow()) {
-		ShowPremiumPreviewBox(controller, PremiumFeature::PeerColors);
-		return true;
-	}
 	return false;
 }
 
@@ -1571,16 +1592,8 @@ void SetApplyButtonText(
 		const Data::UniqueGift *buy,
 		rpl::producer<QString> applyText) {
 	if (!buy) {
-		button->setText(rpl::combine(
-			std::move(applyText),
-			Data::AmPremiumValue(&peer->session())
-		) | rpl::map([=](const QString &text, bool premium) {
-			auto result = TextWithEntities();
-			if (!premium && peer->isSelf()) {
-				result.append(Ui::Text::IconEmoji(&st::giftBoxLock));
-			}
-			result.append(text);
-			return result;
+		button->setText(std::move(applyText) | rpl::map([](const QString &text) {
+			return TextWithEntities{ text };
 		}));
 	} else if (buy->onlyAcceptTon) {
 		button->setText(rpl::single(QString()));

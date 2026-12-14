@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/palette.h"
 #include "ui/chat/message_bar.h"
 #include "ui/effects/spoiler_mess.h"
+#include "ui/painter.h"
 #include "ui/widgets/buttons.h"
 #include "ui/widgets/shadow.h"
 #include "ui/wrap/fade_wrap.h"
@@ -40,7 +41,24 @@ PinnedBar::PinnedBar(
 
 	_wrap.entity()->paintRequest(
 	) | rpl::on_next([=](QRect clip) {
-		QPainter(_wrap.entity()).fillRect(clip, st::historyPinnedBg);
+		auto p = QPainter(_wrap.entity());
+		p.fillRect(clip, st::windowBg);
+		auto hq = PainterHighQualityEnabler(p);
+		const auto insetH = style::ConvertScale(10);
+		const auto insetV = style::ConvertScale(3);
+		const auto radius = style::ConvertScale(12);
+		const auto cardRect = _wrap.entity()->rect().marginsRemoved(
+			QMargins(insetH, insetV, insetH, insetV));
+		if (cardRect.width() > 0 && cardRect.height() > 0) {
+			auto border = st::windowSubTextFg->c;
+			border.setAlpha(44);
+			p.setPen(QPen(border, st::lineWidth));
+			p.setBrush(st::historyPinnedBg);
+			p.drawRoundedRect(
+				QRectF(cardRect).adjusted(0.5, 0.5, -0.5, -0.5),
+				radius,
+				radius);
+		}
 	}, lifetime());
 	_wrap.setAttribute(Qt::WA_OpaquePaintEvent);
 

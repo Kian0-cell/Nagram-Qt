@@ -964,6 +964,33 @@ int ProxyRow::resizeGetHeight(int newWidth) {
 void ProxyRow::paintEvent(QPaintEvent *e) {
 	auto p = QPainter(this);
 
+	{
+		auto hq = PainterHighQualityEnabler(p);
+		const auto insetH = style::ConvertScale(12);
+		const auto insetV = style::ConvertScale(3);
+		const auto radius = style::ConvertScale(12);
+		const auto cardRect = rect().marginsRemoved(
+			QMargins(insetH, insetV, insetH, insetV));
+		if (cardRect.width() > 0 && cardRect.height() > 0) {
+			const auto active = _set && !_view.deleted;
+			const auto over = isOver() && !_view.deleted;
+			auto fill = (active || over)
+				? st::windowBgActive->c
+				: st::windowFg->c;
+			fill.setAlpha(active ? 22 : (over ? 14 : 6));
+			auto border = (active || over)
+				? st::windowBgActive->c
+				: st::windowSubTextFg->c;
+			border.setAlpha(active ? 92 : (over ? 68 : 28));
+			p.setPen(QPen(border, st::lineWidth));
+			p.setBrush(fill);
+			p.drawRoundedRect(
+				QRectF(cardRect).adjusted(0.5, 0.5, -0.5, -0.5),
+				radius,
+				radius);
+		}
+	}
+
 	if (!_view.deleted) {
 		paintRipple(p, 0, 0);
 	}

@@ -899,6 +899,17 @@ void Reply::paint(
 	}
 	Ui::Text::ValidateQuotePaintCache(*cache, quoteSt);
 	Ui::Text::FillQuotePaint(p, rect, *cache, quoteSt);
+	if (inBubble && !simplified && rect.width() > 2 && rect.height() > 2) {
+		auto hq = PainterHighQualityEnabler(p);
+		auto borderColor = cache->icon;
+		borderColor.setAlpha(56);
+		p.setPen(QPen(borderColor, st::lineWidth));
+		p.setBrush(Qt::NoBrush);
+		p.drawRoundedRect(
+			QRectF(rect).adjusted(0.5, 0.5, -0.5, -0.5),
+			quoteSt.radius,
+			quoteSt.radius);
+	}
 	if (backgroundEmojiData && !simplified) {
 		ValidateBackgroundEmoji(
 			backgroundEmojiId,

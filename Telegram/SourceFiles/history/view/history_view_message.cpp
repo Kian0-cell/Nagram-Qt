@@ -6,6 +6,7 @@ For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "history/view/history_view_message.h"
+#include "nagram/interface/roundness.h"
 #include "nagram/interface/options.h"
 #include "nagram/messages/reactions.h"
 #include "nagram/messages/content.h"
@@ -2050,6 +2051,61 @@ void Message::draw(QPainter &p, PaintContext context) const {
 					.simple = simple,
 					.selection = mediaSelectionIntervals,
 				});
+			if (g.width() > 2 && g.height() > 2) {
+				const auto cornerRadius = [](Ui::BubbleCornerRounding c) -> qreal {
+					switch (c) {
+					case Ui::BubbleCornerRounding::Large:
+						return Nagram::Interface::AdjustBubbleRadius(
+							st::bubbleRadiusLarge);
+					case Ui::BubbleCornerRounding::Small:
+						return Nagram::Interface::AdjustBubbleRadius(
+							st::bubbleRadiusSmall);
+					default:
+						return 0.;
+					}
+				};
+				const auto r = QRectF(g).adjusted(0.5, 0.5, -0.5, -0.5);
+				const auto maxR = std::min(r.width(), r.height()) / 2.;
+				const auto tl = std::min(cornerRadius(simple.rounding.topLeft), maxR);
+				const auto tr = std::min(cornerRadius(simple.rounding.topRight), maxR);
+				const auto br = std::min(cornerRadius(simple.rounding.bottomRight), maxR);
+				const auto bl = std::min(cornerRadius(simple.rounding.bottomLeft), maxR);
+				auto path = QPainterPath();
+				path.moveTo(r.left() + tl, r.top());
+				path.lineTo(r.right() - tr, r.top());
+				if (tr > 0.) {
+					path.arcTo(r.right() - 2 * tr, r.top(), 2 * tr, 2 * tr, 90, -90);
+				}
+				path.lineTo(r.right(), r.bottom() - br);
+				if (br > 0.) {
+					path.arcTo(r.right() - 2 * br, r.bottom() - 2 * br, 2 * br, 2 * br, 0, -90);
+				}
+				path.lineTo(r.left() + bl, r.bottom());
+				if (bl > 0.) {
+					path.arcTo(r.left(), r.bottom() - 2 * bl, 2 * bl, 2 * bl, 270, -90);
+				}
+				path.lineTo(r.left(), r.top() + tl);
+				if (tl > 0.) {
+					path.arcTo(r.left(), r.top(), 2 * tl, 2 * tl, 180, -90);
+				}
+				path.closeSubpath();
+				auto hq = PainterHighQualityEnabler(p);
+				auto rimColor = context.outbg
+					? st::windowBgActive->c
+					: st::windowFg->c;
+				rimColor.setAlpha(context.outbg ? 84 : 38);
+				p.setPen(QPen(rimColor, st::lineWidth));
+				p.setBrush(Qt::NoBrush);
+				p.drawPath(path);
+				if (r.width() > tl + tr + style::ConvertScale(8)) {
+					auto gloss = st::windowFg->c;
+					gloss.setAlpha(24);
+					p.setPen(QPen(gloss, st::lineWidth));
+					p.drawLine(
+						QPointF(r.left() + tl, r.top() + st::lineWidth),
+						QPointF(r.right() - tr, r.top() + st::lineWidth));
+				}
+			}
 		}
 
 		auto inner = g;
@@ -2743,7 +2799,9 @@ void Message::paintFromName(
 				- badge->width;
 			if (badge->role != BadgeRole::User) {
 				auto bgColor = badgeColor;
-				bgColor.setAlphaF(0.15);
+				bgColor.setAlphaF(0.18);
+				auto borderColor = badgeColor;
+				borderColor.setAlphaF(0.42);
 				const auto pill = ComputeBadgePillGeometry(badge);
 				const auto &padding = st::msgTagBadgePadding;
 				const auto badgeTop = trect.top()
@@ -2753,12 +2811,12 @@ void Message::paintFromName(
 					badgeTop,
 					pill.width,
 					pill.height);
-				p.setPen(Qt::NoPen);
+				p.setPen(QPen(borderColor, st::lineWidth));
 				p.setBrush(bgColor);
 				{
 					auto hq = PainterHighQualityEnabler(p);
 					p.drawRoundedRect(
-						pillRect,
+						QRectF(pillRect).adjusted(0.5, 0.5, -0.5, -0.5),
 						pill.height / 2.,
 						pill.height / 2.);
 				}

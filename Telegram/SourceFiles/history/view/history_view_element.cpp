@@ -816,22 +816,8 @@ void UnreadBar::paint(
 		p.translate(-previousTranslation, 0);
 	}
 	const auto st = context.st;
-	const auto bottom = y + height();
 	y += marginTop();
-	p.fillRect(
-		0,
-		y,
-		w,
-		height() - marginTop() - st::lineWidth,
-		st->historyUnreadBarBg());
-	p.fillRect(
-		0,
-		bottom - st::lineWidth,
-		w,
-		st::lineWidth,
-		st->historyUnreadBarBorder());
-	p.setFont(st::historyUnreadBarFont);
-	p.setPen(st->historyUnreadBarFg());
+	const auto barHeight = height() - marginTop() - st::lineWidth;
 
 	int maxwidth = w;
 	if (mode == ElementChatMode::Wide) {
@@ -843,12 +829,56 @@ void UnreadBar::paint(
 	}
 	w = maxwidth;
 
-	const auto skip = st::historyUnreadBarHeight
-		- 2 * st::lineWidth
-		- st::historyUnreadBarFont->height;
+	const auto pillPadH = style::ConvertScale(14);
+	const auto pillH = std::min(
+		barHeight - style::ConvertScale(4),
+		st::historyUnreadBarFont->height + style::ConvertScale(8));
+	const auto pillW = std::min(
+		std::max(0, w - style::ConvertScale(32)),
+		width + 2 * pillPadH);
+	const auto pillX = (w - pillW) / 2;
+	const auto pillY = y + (barHeight - pillH) / 2;
+	const auto midY = pillY + pillH / 2;
+	const auto lineGap = style::ConvertScale(12);
+	const auto sideInset = style::ConvertScale(18);
+	{
+		auto hq = PainterHighQualityEnabler(p);
+		auto lineColor = st::windowBgActive->c;
+		lineColor.setAlpha(68);
+		if (pillX - lineGap > sideInset) {
+			p.fillRect(
+				sideInset,
+				midY,
+				pillX - lineGap - sideInset,
+				st::lineWidth,
+				lineColor);
+			const auto rightStart = pillX + pillW + lineGap;
+			if (w - sideInset > rightStart) {
+				p.fillRect(
+					rightStart,
+					midY,
+					w - sideInset - rightStart,
+					st::lineWidth,
+					lineColor);
+			}
+		}
+		auto pillFill = st::windowBgActive->c;
+		pillFill.setAlpha(38);
+		auto pillBorder = st::windowBgActive->c;
+		pillBorder.setAlpha(120);
+		p.setPen(QPen(pillBorder, st::lineWidth));
+		p.setBrush(pillFill);
+		const auto radius = pillH / 2.;
+		p.drawRoundedRect(
+			QRectF(pillX, pillY, pillW, pillH).adjusted(0.5, 0.5, -0.5, -0.5),
+			radius,
+			radius);
+	}
+	p.setFont(st::historyUnreadBarFont);
+	p.setPen(st::windowBoldFg);
 	p.drawText(
 		(w - width) / 2,
-		y + (skip / 2) + st::historyUnreadBarFont->ascent,
+		pillY + (pillH - st::historyUnreadBarFont->height) / 2 + st::historyUnreadBarFont->ascent,
 		text);
 	if (previousTranslation != 0) {
 		p.translate(previousTranslation, 0);

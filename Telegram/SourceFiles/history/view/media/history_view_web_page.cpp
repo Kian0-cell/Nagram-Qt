@@ -1048,6 +1048,17 @@ void WebPage::draw(QPainter &p, const PaintContext &context) const {
 			useColorIndex ? (colorIndex + 1) : 0)];
 	Ui::Text::ValidateQuotePaintCache(*cache, _st);
 	Ui::Text::FillQuotePaint(p, outer, *cache, _st);
+	if (outer.width() > 2 && outer.height() > 2) {
+		auto hq = PainterHighQualityEnabler(p);
+		auto borderColor = cache->icon;
+		borderColor.setAlpha(56);
+		p.setPen(QPen(borderColor, st::lineWidth));
+		p.setBrush(Qt::NoBrush);
+		p.drawRoundedRect(
+			QRectF(outer).adjusted(0.5, 0.5, -0.5, -0.5),
+			_st.radius,
+			_st.radius);
+	}
 	if (backgroundEmojiData) {
 		ValidateBackgroundEmoji(
 			backgroundEmojiId,

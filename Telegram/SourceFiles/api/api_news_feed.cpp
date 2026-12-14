@@ -238,9 +238,7 @@ bool NewsAvailable(not_null<Main::Session*> session) {
 	const auto value = session->appConfig().get<QString>(
 		u"news_feed"_q,
 		u"enabled"_q);
-	return (value == u"premium"_q)
-		? session->premium()
-		: (value != u"disabled"_q);
+	return (value != u"disabled"_q);
 }
 
 rpl::producer<bool> NewsAvailableValue(not_null<Main::Session*> session) {

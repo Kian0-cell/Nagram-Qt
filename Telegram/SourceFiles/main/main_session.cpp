@@ -204,6 +204,37 @@ Session::Session(
 	_api->requestTermsUpdate();
 	_api->requestFullPeer(_user);
 
+	if (!premium()) {
+		const auto &storage = local();
+		const auto savedColor = storage.readPref<int>(
+			"nagram.local_color_index",
+			-1);
+		if (savedColor >= 0) {
+			_user->changeColorIndex(uint8(savedColor));
+		}
+		if (const auto raw = storage.readPref<QByteArray>(
+				"nagram.local_color_emoji"); !raw.isEmpty()) {
+			_user->changeBackgroundEmojiId(DocumentId(raw.toULongLong()));
+		}
+		const auto savedProfileColor = storage.readPref<int>(
+			"nagram.local_profile_color_index",
+			-1);
+		if (savedProfileColor >= 0) {
+			_user->changeColorProfileIndex(uint8(savedProfileColor));
+		}
+		if (const auto raw = storage.readPref<QByteArray>(
+				"nagram.local_profile_color_emoji"); !raw.isEmpty()) {
+			_user->changeProfileBackgroundEmojiId(
+				DocumentId(raw.toULongLong()));
+		}
+		if (const auto raw = storage.readPref<QByteArray>(
+				"nagram.local_emoji_status"); !raw.isEmpty()) {
+			if (const auto docId = DocumentId(raw.toULongLong())) {
+				_user->setEmojiStatus(EmojiStatusId{ docId }, 0);
+			}
+		}
+	}
+
 	_api->instance().setUserPhone(_user->phone());
 
 	// Load current userpic and keep it loaded.

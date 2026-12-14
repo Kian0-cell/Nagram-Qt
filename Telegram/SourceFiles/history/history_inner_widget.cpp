@@ -1916,8 +1916,7 @@ int HistoryInner::SelectionViewOffset(
 
 HistoryInner::VideoUserpic *HistoryInner::validateVideoUserpic(
 		not_null<PeerData*> peer) {
-	if (!peer->isPremium()
-		|| peer->userpicPhotoUnknown()
+	if (peer->userpicPhotoUnknown()
 		|| !Nagram::Messages::VideoUserpicAllowed(peer)) {
 		_videoUserpics.remove(peer);
 		return nullptr;

@@ -31,6 +31,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "info/info_controller.h"
 #include "info/info_memento.h"
 #include "main/main_session.h"
+#include "ui/painter.h"
 #include "ui/text/text_utilities.h"
 #include "ui/widgets/buttons.h"
 #include "ui/widgets/popup_menu.h"
@@ -208,6 +209,36 @@ not_null<Ui::SlideWrap<Ui::SettingsButton>*> AddCountedButton(
 	)->toggleOn(
 		rpl::duplicate(forked) | rpl::map(rpl::mappers::_1 > 0)
 	);
+	const auto rawButton = button->entity();
+	const auto frame = Ui::CreateChild<Ui::RpWidget>(rawButton);
+	frame->setAttribute(Qt::WA_TransparentForMouseEvents);
+	rawButton->sizeValue() | rpl::on_next([=](QSize size) {
+		frame->setGeometry(QRect(QPoint(), size));
+	}, frame->lifetime());
+	frame->paintRequest() | rpl::on_next([=] {
+		auto p = QPainter(frame);
+		auto hq = PainterHighQualityEnabler(p);
+		const auto insetH = style::ConvertScale(10);
+		const auto insetV = style::ConvertScale(2);
+		const auto radius = style::ConvertScale(11);
+		const auto cardRect = frame->rect().marginsRemoved(
+			QMargins(insetH, insetV, insetH, insetV));
+		if (cardRect.width() <= 0 || cardRect.height() <= 0) {
+			return;
+		}
+		const auto over = rawButton->isOver();
+		auto fill = over ? st::windowBgActive->c : st::windowFg->c;
+		fill.setAlpha(over ? 20 : 6);
+		auto border = over ? st::windowBgActive->c : st::windowSubTextFg->c;
+		border.setAlpha(over ? 84 : 26);
+		p.setPen(QPen(border, st::lineWidth));
+		p.setBrush(fill);
+		p.drawRoundedRect(
+			QRectF(cardRect).adjusted(0.5, 0.5, -0.5, -0.5),
+			radius,
+			radius);
+	}, frame->lifetime());
+	frame->show();
 	tracker.track(button);
 	return button;
 };

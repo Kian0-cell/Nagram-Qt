@@ -1136,6 +1136,23 @@ bool PeerData::changeColorCollectible(
 
 bool PeerData::changeColor(
 		const tl::conditional<MTPPeerColor> &cloudColor) {
+	if (isSelf() && !session().premium()) {
+		const auto &local = session().local();
+		const auto savedIndex = local.readPref<int>(
+			"nagram.local_color_index",
+			-1);
+		const auto savedEmojiRaw = local.readPref<QByteArray>(
+			"nagram.local_color_emoji");
+		if (savedIndex >= 0 || !savedEmojiRaw.isEmpty()) {
+			const auto changed1 = (savedIndex >= 0)
+				? changeColorIndex(uint8(savedIndex))
+				: clearColorIndex();
+			const auto changed2 = changeBackgroundEmojiId(
+				DocumentId(savedEmojiRaw.toULongLong()));
+			const auto changed3 = clearColorCollectible();
+			return changed1 || changed2 || changed3;
+		}
+	}
 	const auto maybeColorIndex = Data::ColorIndexFromColor(cloudColor);
 	const auto changed1 = maybeColorIndex
 		? changeColorIndex(*maybeColorIndex)
@@ -1148,6 +1165,23 @@ bool PeerData::changeColor(
 
 bool PeerData::changeColorProfile(
 		const tl::conditional<MTPPeerColor> &cloudColor) {
+	if (isSelf() && !session().premium()) {
+		const auto &local = session().local();
+		const auto savedIndex = local.readPref<int>(
+			"nagram.local_profile_color_index",
+			-1);
+		const auto savedEmojiRaw = local.readPref<QByteArray>(
+			"nagram.local_profile_color_emoji");
+		if (savedIndex >= 0 || !savedEmojiRaw.isEmpty()) {
+			const auto changed1 = (savedIndex >= 0)
+				? changeColorProfileIndex(uint8(savedIndex))
+				: clearColorProfileIndex();
+			const auto changed2 = changeProfileBackgroundEmojiId(
+				DocumentId(savedEmojiRaw.toULongLong()));
+			const auto changed3 = clearColorProfileCollectible();
+			return changed1 || changed2 || changed3;
+		}
+	}
 	const auto maybeColorIndex = Data::ColorIndexFromColor(cloudColor);
 	const auto changed1 = maybeColorIndex
 		? changeColorProfileIndex(*maybeColorIndex)
@@ -1597,6 +1631,14 @@ bool PeerData::changeProfileBackgroundEmojiId(DocumentId id) {
 }
 
 void PeerData::setEmojiStatus(const MTPEmojiStatus &status) {
+	if (isSelf() && !session().premium()) {
+		const auto savedRaw = session().local().readPref<QByteArray>(
+			"nagram.local_emoji_status");
+		if (const auto docId = DocumentId(savedRaw.toULongLong())) {
+			setEmojiStatus(EmojiStatusId{ docId }, 0);
+			return;
+		}
+	}
 	const auto parsed = owner().emojiStatuses().parse(status);
 	setEmojiStatus(parsed.id, parsed.until);
 }

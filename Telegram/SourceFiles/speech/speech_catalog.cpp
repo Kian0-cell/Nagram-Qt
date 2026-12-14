@@ -225,8 +225,7 @@ bool Catalog::supported(not_null<Main::Session*> session) const {
 		return false;
 	}
 	const auto gate = session->appConfig().speechToText();
-	return (gate == u"enabled"_q)
-		|| (gate == u"premium"_q && session->premium());
+	return (gate == u"enabled"_q) || (gate == u"premium"_q);
 }
 
 rpl::producer<bool> Catalog::supportedValue(

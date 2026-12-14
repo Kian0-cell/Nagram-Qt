@@ -1563,6 +1563,39 @@ void Widget::setupMainMenuToggle() {
 		_mainMenu.toggle->clicked({}, Qt::LeftButton);
 	});
 	_mainMenu.under->stackUnder(_mainMenu.toggle);
+	_mainMenu.under->paintRequest() | rpl::on_next([=] {
+		if (_mainMenu.toggle->isHidden()) {
+			return;
+		}
+		auto p = QPainter(_mainMenu.under.data());
+		auto hq = PainterHighQualityEnabler(p);
+		const auto side = std::min(
+			style::ConvertScale(38),
+			std::min(_mainMenu.toggle->width(), _mainMenu.toggle->height()));
+		const auto center = _mainMenu.toggle->geometry().center();
+		const auto cardRect = QRect(
+			center.x() - side / 2,
+			center.y() - side / 2,
+			side,
+			side);
+		const auto radius = style::ConvertScale(12);
+		const auto over = _mainMenu.toggle->isOver() || _mainMenu.under->isOver();
+		auto border = over
+			? st::windowBgActive->c
+			: st::windowSubTextFg->c;
+		border.setAlpha(over ? 120 : 44);
+		p.setPen(QPen(border, st::lineWidth));
+		p.setBrush(over ? st::windowBgOver : st::filterInputInactiveBg);
+		p.drawRoundedRect(
+			QRectF(cardRect).adjusted(0.5, 0.5, -0.5, -0.5),
+			radius,
+			radius);
+	}, _mainMenu.under->lifetime());
+	_mainMenu.toggle->events() | rpl::filter([](not_null<QEvent*> e) {
+		return e->type() == QEvent::Enter || e->type() == QEvent::Leave;
+	}) | rpl::on_next([=] {
+		_mainMenu.under->update();
+	}, _mainMenu.toggle->lifetime());
 	_mainMenu.toggle->setClickedCallback([=] { showMainMenu(); });
 	_mainMenu.toggle->setIsMenuButton(true);
 	_mainMenu.toggle->setAccessibleName(tr::lng_main_menu(tr::now));

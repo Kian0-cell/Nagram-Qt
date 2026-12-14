@@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "dialogs/dialogs_key.h"
 #include "ui/effects/animations.h"
 #include "ui/rp_widget.h"
+#include "ui/userpic_view.h"
 #include "ui/unread_badge.h"
 
 class QPainter;
@@ -280,6 +281,8 @@ private:
 	int _narrowWidth = 0;
 
 	Ui::Text::String _titlePeerText;
+	mutable Ui::PeerUserpicView _titleUserpicView;
+	mutable PeerData *_titleUserpicPeer = nullptr;
 	bool _titlePeerTextOnline = false;
 	int _leftTaken = 0;
 	int _rightTaken = 0;

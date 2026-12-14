@@ -19,6 +19,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_user.h"
 #include "data/data_wall_paper.h"
 #include "main/main_session.h"
+#include "storage/storage_account.h"
 #include "ui/controls/tabbed_search.h"
 
 namespace Data {
@@ -509,6 +510,15 @@ void EmojiStatuses::set(
 		api.request(base::take(requestId)).cancel();
 	}
 	peer->setEmojiStatus(id, until);
+	if (peer->isSelf() && !peer->session().premium()) {
+		const auto docId = id.collectible
+			? id.collectible->documentId
+			: id.documentId;
+		peer->session().local().writePref<QByteArray>(
+			"nagram.local_emoji_status",
+			QByteArray::number(qulonglong(docId)));
+		return;
+	}
 	const auto send = [&](auto &&request) {
 		requestId = api.request(
 			std::move(request)
