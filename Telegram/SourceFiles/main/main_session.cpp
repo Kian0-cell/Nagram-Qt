@@ -205,7 +205,7 @@ Session::Session(
 	_api->requestFullPeer(_user);
 
 	if (!premium()) {
-		const auto &storage = local();
+		auto &storage = local();
 		const auto savedColor = storage.readPref<int>(
 			"nagram.local_color_index",
 			-1);

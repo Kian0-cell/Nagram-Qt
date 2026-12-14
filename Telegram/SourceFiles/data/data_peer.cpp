@@ -1137,7 +1137,7 @@ bool PeerData::changeColorCollectible(
 bool PeerData::changeColor(
 		const tl::conditional<MTPPeerColor> &cloudColor) {
 	if (isSelf() && !session().premium()) {
-		const auto &local = session().local();
+		auto &local = session().local();
 		const auto savedIndex = local.readPref<int>(
 			"nagram.local_color_index",
 			-1);
@@ -1166,7 +1166,7 @@ bool PeerData::changeColor(
 bool PeerData::changeColorProfile(
 		const tl::conditional<MTPPeerColor> &cloudColor) {
 	if (isSelf() && !session().premium()) {
-		const auto &local = session().local();
+		auto &local = session().local();
 		const auto savedIndex = local.readPref<int>(
 			"nagram.local_profile_color_index",
 			-1);

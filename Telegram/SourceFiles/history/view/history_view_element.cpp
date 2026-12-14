@@ -815,7 +815,6 @@ void UnreadBar::paint(
 	if (previousTranslation != 0) {
 		p.translate(-previousTranslation, 0);
 	}
-	const auto st = context.st;
 	y += marginTop();
 	const auto barHeight = height() - marginTop() - st::lineWidth;
 
